@@ -123,6 +123,8 @@ async def _turn(mcp, s, message):
                 args, out = {}, {"error": "arguments were not valid JSON"}
             cart_touched |= name in ("add_to_cart", "view_cart") and "error" not in out
             yield {"type": "tool", "name": name, "args": args, "result": out}
+            if name == "add_to_cart" and "error" not in out:
+                yield {"type": "cart", "cart": out}      # update the cart panel right away
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(out)})
     else:
         reply = {"content": "I could not finish that. Please try rephrasing."}

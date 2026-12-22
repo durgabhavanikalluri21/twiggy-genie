@@ -1,10 +1,12 @@
 import json, logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import JSONResponse, StreamingResponse
+from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.routing import Mount, Route
-from . import agent, auth
+from . import agent, auth, services
+from .guardrails import Refused
 from .mcp_server import mcp, mcp_app
 from .seed import seed
 
@@ -36,6 +38,20 @@ def signup(b):
 def login(b):
     return {"token": auth.login(b["email"].lower(), b["password"])}
 
+PAGE = Path(__file__).resolve().parent.parent / "web" / "index.html"
+
+async def home(request: Request):
+    return FileResponse(PAGE)
+
+async def cart(request: Request):
+    uid = auth.user_for_token(request.headers.get("authorization", "").removeprefix("Bearer "))
+    if uid is None:
+        return JSONResponse({"error": "not logged in"}, 401)
+    try:
+        return JSONResponse(services.view_cart(uid))
+    except Refused as e:
+        return JSONResponse({"error": str(e)}, 409)
+
 async def chat(request: Request):
     token = request.headers.get("authorization", "").removeprefix("Bearer ")
     if auth.user_for_token(token) is None:
@@ -63,6 +79,8 @@ async def lifespan(app):
 app = Starlette(lifespan=lifespan, routes=[
     Route("/api/eval/token", endpoint(eval_token), methods=["POST"]),
     Route("/api/signup", endpoint(signup), methods=["POST"]),
+    Route("/", home),
+    Route("/api/cart", cart),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/login", endpoint(login), methods=["POST"]),
     Mount("/", mcp_app),          # serves /mcp

@@ -51,3 +51,14 @@ def test_expired_preview(monkeypatch):
     monkeypatch.setattr(s, "PREVIEW_TTL", -1)
     with pytest.raises(Refused):
         s.place_order(a, s.preview_order(a)["confirmation_id"])
+
+def test_web_signup_login_and_cart():
+    from starlette.testclient import TestClient
+    from app.main import app
+    c = TestClient(app, base_url="http://localhost:8000")
+    body = {"email": "a@b.com", "password": "password1", "address": "x", "city": "Pune", "diet": "veg"}
+    assert c.get("/").status_code == 200
+    assert c.post("/api/signup", json=body).status_code == 200
+    token = c.post("/api/login", json=body).json()["token"]
+    assert c.get("/api/cart", headers={"Authorization": f"Bearer {token}"}).json()["items"] == []
+    assert c.get("/api/cart").status_code == 401

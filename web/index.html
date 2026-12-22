@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f4f1;color:#222}
+header{background:#e8590c;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+button{background:#e8590c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5}header button{background:#fff;color:#e8590c}
+input,select{font:inherit;padding:9px;border:1px solid #ccc;border-radius:8px;width:100%}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0002}
+#auth{max-width:380px;margin:24px auto;display:grid;gap:10px}
+#auth label{display:inline-block;margin-right:10px}#auth label input{width:auto}
+#app{display:grid;grid-template-columns:1fr 300px;gap:12px;max-width:960px;margin:12px auto;padding:0 12px}
+#log{height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 12px;border-radius:10px;white-space:pre-wrap;max-width:85%}
+.me{background:#ffe3d1;align-self:flex-end}.bot{background:#f1f1f1;align-self:flex-start}
+details{font-size:13px;color:#666}pre{white-space:pre-wrap;max-height:160px;overflow:auto;margin:4px 0}
+form#send{display:flex;gap:8px;margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.warn{color:#b00020}
+[hidden]{display:none!important}
+@media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
+</style></head><body>
+<header><b>Twiggy Genie</b><button id="logout" hidden>Log out</button></header>
+
+<form id="auth" class="card">
+  <b id="title">Log in</b>
+  <input name="email" type="email" placeholder="Email" required>
+  <input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
+  <fieldset id="profile" hidden disabled style="border:0;padding:0;margin:0;display:grid;gap:10px">
+    <input name="address" placeholder="Delivery address" required>
+    <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+    <select name="diet"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select>
+    <div>Allergens: <span id="allergens"></span></div>
+    <input name="budget" type="number" min="1" value="500" placeholder="Default budget (Rs)">
+  </fieldset>
+  <button>Continue</button>
+  <a href="#" id="switch">New here? Sign up</a>
+  <div class="warn" id="authError"></div>
+</form>
+
+<main id="app" hidden>
+  <section class="card">
+    <div id="log"></div>
+    <form id="send"><input id="text" placeholder="Something spicy under 300" autocomplete="off" required><button>Send</button></form>
+  </section>
+  <aside class="card"><b>Your cart</b><div id="cart">Empty</div></aside>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+let signup = false, busy = false, token = sessionStorage.getItem("token");
+
+for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) {
+  const l = el("label"), c = document.createElement("input");
+  c.type = "checkbox"; c.value = a; l.append(c, " " + a.replace("_", " ")); $("#allergens").append(l);
+}
+function show() {
+  $("#auth").hidden = !!token; $("#app").hidden = !token; $("#logout").hidden = !token;
+  if (token) loadCart();
+}
+$("#switch").onclick = e => {
+  e.preventDefault(); signup = !signup;
+  $("#profile").hidden = $("#profile").disabled = !signup;
+  $("#title").textContent = signup ? "Sign up" : "Log in";
+  $("#switch").textContent = signup ? "Have an account? Log in" : "New here? Sign up";
+};
+$("#auth").onsubmit = async e => {
+  e.preventDefault(); $("#authError").textContent = "";
+  const body = Object.fromEntries(new FormData(e.target));
+  if (signup) {
+    body.budget = Number(body.budget) || 500;
+    body.allergens = [...document.querySelectorAll("#allergens input:checked")].map(c => c.value);
+  }
+  const r = await fetch(signup ? "/api/signup" : "/api/login", {method: "POST", body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) return $("#authError").textContent = data.error;
+  token = data.token; sessionStorage.setItem("token", token); e.target.reset(); show();
+};
+function logout() { sessionStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
+$("#logout").onclick = logout;
+
+function renderCart(c) {
+  const box = $("#cart"); box.replaceChildren();
+  if (!c || !c.items || !c.items.length) return box.textContent = "Empty";
+  box.append(el("p", c.restaurant));
+  for (const i of c.items) { const r = el("div", "", "row"); r.append(el("span", `${i.qty} x ${i.name}`), el("span", `Rs ${i.qty * i.price}`)); box.append(r); }
+  const t = el("div", "", "row"); t.append(el("b", "Total"), el("b", `Rs ${c.total}`)); box.append(t, el("div", `ETA about ${c.eta_minutes} min`));
+  for (const w of c.warnings) box.append(el("div", w, "warn"));
+}
+async function loadCart() {
+  const r = await fetch("/api/cart", {headers: {Authorization: "Bearer " + token}});
+  if (r.status === 401) return logout();
+  if (r.ok) renderCart(await r.json());
+}
+function add(node) { $("#log").append(node); $("#log").scrollTop = $("#log").scrollHeight; return node; }
+
+async function send(message) {
+  if (busy) return;
+  busy = true; $("#send button").disabled = true;
+  document.querySelectorAll(".confirm").forEach(b => b.remove());
+  add(el("div", message, "msg me"));
+  const wait = add(el("div", "Thinking…", "msg bot"));
+  let preview = null;
+  try {
+    const r = await fetch("/api/chat", {method: "POST", headers: {Authorization: "Bearer " + token}, body: JSON.stringify({message})});
+    if (r.status === 401) return logout();
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += value;
+      const parts = buffer.split("\n\n"); buffer = parts.pop();
+      for (const part of parts) {
+        const e = JSON.parse(part.slice(6));
+        if (e.type === "tool") {
+          const d = el("details");
+          d.append(el("summary", "🔧 " + e.name + " " + JSON.stringify(e.args)), el("pre", JSON.stringify(e.result, null, 1)));
+          add(d); add(wait);
+          if (e.name === "preview_order") preview = e.result;
+          if (e.name === "place_order") preview = null;
+        } else if (e.type === "cart") renderCart(e.cart);
+        else { add(el("div", e.text, "msg bot")); if (e.text.includes("Reply yes")) preview = true; }
+      }
+    }
+    if (preview) { const b = add(el("button", "Yes, place the order", "confirm")); b.onclick = () => send("yes"); }
+  } catch { add(el("div", "Connection problem. Please try again.", "msg bot")); }
+  finally { wait.remove(); busy = false; $("#send button").disabled = false; }
+}
+$("#send").onsubmit = e => { e.preventDefault(); if (busy) return; const m = $("#text").value.trim(); if (m) { $("#text").value = ""; send(m); } };
+show();
+</script>
+</body></html>
