@@ -1,0 +1,76 @@
+"""Runs the real server and MCP tools with a scripted stand-in for the LLM (no API key needed)."""
+import asyncio, json, os, socket, tempfile, threading, time
+os.environ.setdefault("DB_PATH", os.path.join(tempfile.mkdtemp(), "t.db"))
+import httpx2
+import uvicorn
+from app import agent, auth, db
+from app.main import app
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+async def fake_llm(messages, tools):
+    assert "place_order" not in [t["function"]["name"] for t in tools]
+    last = messages[-1]
+    def call(name, **args):
+        return {"role": "assistant", "content": None, "tool_calls": [
+            {"id": "c1", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}]}
+    if last["role"] == "user":
+        return call("search_restaurants", max_price=300)
+    data = json.loads(last["content"])
+    if isinstance(data, list):
+        return call("add_to_cart", dish_id=data[0]["matching_dishes"][0]["dish_id"], quantity=10)
+    return {"role": "assistant", "content": "Added."}
+
+async def failing_llm(messages, tools):
+    """Changes the cart, then fails like a rate limit."""
+    if messages[-1]["role"] == "user":
+        with db.connect() as con:
+            dish = con.execute("SELECT d.id FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id "
+                               "WHERE r.city='Bengaluru' AND r.is_open=1 AND veg_type='veg' "
+                               "AND allergens='[]' AND price<250 LIMIT 1").fetchone()["id"]
+        return {"role": "assistant", "content": None, "tool_calls": [{"id": "c1", "type": "function",
+                "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": dish, "quantity": 2})}}]}
+    raise httpx2.HTTPError("429")
+
+async def say(token, text):
+    return [e async for e in agent.turn(token, text)]
+
+def placed(events):
+    return any(e.get("name") == "place_order" and "order_id" in e["result"] for e in events)
+
+def test_order_needs_yes_and_second_yes_for_high_amount(monkeypatch):
+    port = free_port()
+    monkeypatch.setenv("PORT", str(port))
+    monkeypatch.setattr(agent, "llm", fake_llm)
+    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="error"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.05)
+    try:
+        token = auth.issue_token(auth.create_user("veg", ["peanut"], "Bengaluru", 500))
+
+        async def run():
+            first = await say(token, "something spicy")
+            assert not placed(first) and first[-1]["cart"]["total"] > 500
+            assert not placed(await say(token, "yes"))      # over budget: asks again
+            assert placed(await say(token, "yes"))
+            assert not placed([e for e in await say(token, "hello") if e["type"] == "tool"])
+        asyncio.run(run())
+
+        monkeypatch.setattr(agent, "llm", failing_llm)
+        other = auth.issue_token(auth.create_user("veg", [], "Bengaluru", 500))
+
+        async def failure():
+            empty = await say(other, "yes")
+            assert not placed(empty) and "Nothing has been ordered" in empty[0]["text"]
+            events = await say(other, "make it two")
+            assert any(e.get("name") == "preview_order" for e in events)
+            assert placed(await say(other, "yes"))
+        asyncio.run(failure())
+    finally:
+        server.should_exit = True
+        thread.join(5)

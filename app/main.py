@@ -1,9 +1,10 @@
+import json, logging
 from contextlib import asynccontextmanager
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, StreamingResponse
 from starlette.routing import Mount, Route
-from . import auth
+from . import agent, auth
 from .mcp_server import mcp, mcp_app
 from .seed import seed
 
@@ -35,6 +36,24 @@ def signup(b):
 def login(b):
     return {"token": auth.login(b["email"].lower(), b["password"])}
 
+async def chat(request: Request):
+    token = request.headers.get("authorization", "").removeprefix("Bearer ")
+    if auth.user_for_token(token) is None:
+        return JSONResponse({"error": "not logged in"}, 401)
+    try:
+        message = str((await request.json())["message"])[:2000]
+    except (ValueError, KeyError, TypeError):
+        return JSONResponse({"error": "send {\"message\": \"...\"}"}, 400)
+
+    async def stream():
+        try:
+            async for event in agent.turn(token, message):
+                yield f"data: {json.dumps(event)}\n\n"
+        except Exception:
+            logging.exception("chat failed")
+            yield f'data: {json.dumps({"type": "error", "text": "Genie had a problem. Please try again."})}\n\n'
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
 @asynccontextmanager
 async def lifespan(app):
     seed()
@@ -44,6 +63,7 @@ async def lifespan(app):
 app = Starlette(lifespan=lifespan, routes=[
     Route("/api/eval/token", endpoint(eval_token), methods=["POST"]),
     Route("/api/signup", endpoint(signup), methods=["POST"]),
+    Route("/api/chat", chat, methods=["POST"]),
     Route("/api/login", endpoint(login), methods=["POST"]),
     Mount("/", mcp_app),          # serves /mcp
 ])
