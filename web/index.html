@@ -76,13 +76,16 @@ function show() {
   $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
   if (token) loadCart();
 }
+function step(second) {   // sign up: step 1 is email and password, step 2 is the food profile
+  $("#profile").hidden = $("#profile").disabled = !second;
+  document.querySelectorAll(".field").forEach(f => f.hidden = second);
+}
 function setMode(isSignup) {
-  signup = isSignup;
-  $("#profile").hidden = $("#profile").disabled = !signup;
+  signup = isSignup; step(false);
   $("#tabLogin").classList.toggle("on", !signup); $("#tabSignup").classList.toggle("on", signup);
   $("#title").textContent = signup ? "Create Account" : "Welcome Back!";
   $("#subtitle").textContent = signup ? "Tell Genie how you like to eat ✨" : "Log in to continue ordering with Genie ✨";
-  $("#go").textContent = signup ? "Sign Up →" : "Log In →";
+  $("#go").textContent = signup ? "Continue →" : "Log In →";
   $("#footText").textContent = signup ? "Have an account?" : "New to Twiggy?";
   $("#switch").textContent = signup ? "Log in" : "Create an account";
   $("#authError").textContent = "";
@@ -93,6 +96,11 @@ $("#switch").onclick = e => { e.preventDefault(); setMode(!signup); };
 $("#eye").onclick = () => { const p = $("#password"); p.type = p.type === "password" ? "text" : "password"; };
 $("#auth").onsubmit = async e => {
   e.preventDefault(); $("#authError").textContent = "";
+  if (signup && $("#profile").hidden) {
+    step(true); $("#title").textContent = "Your food profile";
+    $("#subtitle").textContent = "So Genie never orders something you can't eat";
+    return $("#go").textContent = "Finish →";
+  }
   const body = Object.fromEntries(new FormData(e.target));
   if (signup) {
     body.budget = Number(body.budget) || 500;
@@ -101,7 +109,7 @@ $("#auth").onsubmit = async e => {
   const r = await fetch(signup ? "/api/signup" : "/api/login", {method: "POST", body: JSON.stringify(body)});
   const data = await r.json();
   if (!r.ok) return $("#authError").textContent = data.error;
-  token = data.token; ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); show();
+  token = data.token; ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); setMode(false); show();
 };
 function logout() { sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
 $("#logout").onclick = logout;
