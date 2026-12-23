@@ -29,6 +29,12 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 `place_order` needs the `confirmation_id` from `preview_order` (single use, 5 minutes, same user, unchanged cart).
 If the total is above Rs 2,000 or the user's budget, it also needs `confirm_high_amount: true`.
 
+## Voice ordering (bonus)
+
+In Chrome or Edge, press the mic button and speak (Indian English), for example "something spicy under 300".
+Genie reads its reply aloud. Say "yes" to confirm a previewed order. It uses the browser's speech features,
+so the button is hidden in browsers without speech recognition.
+
 ## Run locally
 
     pip install -r requirements.txt

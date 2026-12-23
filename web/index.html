@@ -28,6 +28,8 @@ form#send{display:flex;gap:8px;margin-top:10px}
 .remember{display:flex;align-items:center;gap:8px;color:#6b6064}.remember input{width:20px;height:20px;accent-color:#e63946}
 .go{border-radius:30px;padding:17px;font-weight:700;font-size:19px}.foot{text-align:center;margin:6px 0 0;font-weight:600}.foot a{color:#e63946}
 @media(max-width:900px){#login{flex-direction:column}.hero{width:100%;max-width:460px;max-height:none}#auth{padding:28px 20px}}
+#login.page2 .hero,#login.page2 .tabs,#login.page2 .remember,#login.page2 .foot{display:none}
+#back{background:none;color:#e63946;font-weight:700}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
@@ -51,6 +53,7 @@ form#send{display:flex;gap:8px;margin-top:10px}
   <label class="remember"><input type="checkbox" id="remember" checked> Remember me</label>
   <div class="warn" id="authError"></div>
   <button class="go" id="go">Log In →</button>
+  <button type="button" id="back" hidden>← Back</button>
   <p class="foot"><span id="footText">New to Twiggy?</span> <a href="#" id="switch">Create an account</a></p>
 </form>
 </div>
@@ -58,7 +61,7 @@ form#send{display:flex;gap:8px;margin-top:10px}
 <main id="app" hidden>
   <section class="card">
     <div id="log"></div>
-    <form id="send"><input id="text" placeholder="Something spicy under 300" autocomplete="off" required><button>Send</button></form>
+    <form id="send"><input id="text" placeholder="Something spicy under 300" autocomplete="off" required><button type="button" id="mic" aria-label="Speak your order" hidden>🎤</button><button>Send</button></form>
   </section>
   <aside class="card"><b>Your cart</b><div id="cart">Empty</div></aside>
 </main>
@@ -76,7 +79,9 @@ function show() {
   $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
   if (token) loadCart();
 }
-function step(second) {   // sign up: step 1 is email and password, step 2 is the food profile
+function step(second) {   // sign up: page 1 is email and password, page 2 is the food profile
+  $("#login").classList.toggle("page2", second);
+  $("#back").hidden = !second;
   $("#profile").hidden = $("#profile").disabled = !second;
   document.querySelectorAll(".field").forEach(f => f.hidden = second);
 }
@@ -90,6 +95,7 @@ function setMode(isSignup) {
   $("#switch").textContent = signup ? "Log in" : "Create an account";
   $("#authError").textContent = "";
 }
+$("#back").onclick = () => setMode(true);
 $("#tabLogin").onclick = () => setMode(false);
 $("#tabSignup").onclick = () => setMode(true);
 $("#switch").onclick = e => { e.preventDefault(); setMode(!signup); };
@@ -111,7 +117,7 @@ $("#auth").onsubmit = async e => {
   if (!r.ok) return $("#authError").textContent = data.error;
   token = data.token; ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); setMode(false); show();
 };
-function logout() { sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
+function logout() { listening?.abort(); window.speechSynthesis?.cancel(); sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
 $("#logout").onclick = logout;
 
 function renderCart(c) {
@@ -129,8 +135,32 @@ async function loadCart() {
 }
 function add(node) { $("#log").append(node); $("#log").scrollTop = $("#log").scrollHeight; return node; }
 
-async function send(message) {
+// voice: speech in (mic button) and speech out (replies to spoken messages are read aloud)
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let listening = null;
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/Rs (\d+)/g, "$1 rupees").replace(/₹(\d+)/g, "$1 rupees").replace(/(\d+) x /g, "$1 "));
+  u.lang = "en-IN"; speechSynthesis.speak(u);
+}
+if (Recognition) {
+  $("#mic").hidden = false;
+  $("#mic").onclick = () => {
+    if (listening) return listening.stop();
+    if (busy) return;
+    window.speechSynthesis?.cancel();          // don't let the mic hear Genie
+    const r = listening = new Recognition();
+    r.lang = "en-IN";
+    r.onresult = e => send(e.results[0][0].transcript, true);
+    r.onerror = e => { if (e.error !== "aborted") add(el("div", e.error === "not-allowed" ? "Please allow microphone access." : "I didn't catch that. Try again.", "msg bot")); };
+    r.onend = () => { listening = null; $("#mic").textContent = "🎤"; };
+    r.start(); $("#mic").textContent = "⏹";
+  };
+}
+
+async function send(message, spoken) {
   if (busy) return;
+  window.speechSynthesis?.cancel();
   busy = true; $("#send button").disabled = true;
   document.querySelectorAll(".confirm").forEach(b => b.remove());
   add(el("div", message, "msg me"));
@@ -155,10 +185,10 @@ async function send(message) {
           if (e.name === "preview_order") preview = e.result;
           if (e.name === "place_order") preview = null;
         } else if (e.type === "cart") renderCart(e.cart);
-        else if (e.text) { add(el("div", e.text, "msg bot")); if (e.text.includes("Reply yes")) preview = true; }
+        else if (e.text) { add(el("div", e.text, "msg bot")); if (e.text.includes("Reply yes")) preview = true; if (spoken) speak(e.text); }
       }
     }
-    if (preview) { const b = add(el("button", "Yes, place the order", "confirm")); b.onclick = () => send("yes"); }
+    if (preview) { const b = add(el("button", "Yes, place the order", "confirm")); b.onclick = () => send("yes", spoken); }
   } catch { add(el("div", "Connection problem. Please try again.", "msg bot")); }
   finally { wait.remove(); busy = false; $("#send button").disabled = false; }
 }
