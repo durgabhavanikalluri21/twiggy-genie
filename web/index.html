@@ -3,13 +3,11 @@
 <title>Twiggy Genie</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f4f1;color:#222}
-header{background:#e8590c;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-button{background:#e8590c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
-button:disabled{opacity:.5}header button{background:#fff;color:#e8590c}
+header{background:#e63946;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+button{background:#e63946;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5}header button{background:#fff;color:#e63946}
 input,select{font:inherit;padding:9px;border:1px solid #ccc;border-radius:8px;width:100%}
 .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0002}
-#auth{max-width:380px;margin:24px auto;display:grid;gap:10px}
-#auth label{display:inline-block;margin-right:10px}#auth label input{width:auto}
 #app{display:grid;grid-template-columns:1fr 300px;gap:12px;max-width:960px;margin:12px auto;padding:0 12px}
 #log{height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .msg{padding:9px 12px;border-radius:10px;white-space:pre-wrap;max-width:85%}
@@ -17,26 +15,45 @@ input,select{font:inherit;padding:9px;border:1px solid #ccc;border-radius:8px;wi
 details{font-size:13px;color:#666}pre{white-space:pre-wrap;max-height:160px;overflow:auto;margin:4px 0}
 form#send{display:flex;gap:8px;margin-top:10px}
 .row{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.warn{color:#b00020}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:2vw;padding:16px;background:#fde6e3}
+.hero{width:min(52vw,805px);max-height:96vh;object-fit:contain;mix-blend-mode:darken}
+#auth{width:min(100%,520px);background:#fffaf9;border-radius:32px;padding:40px 48px;box-shadow:0 12px 40px #e6394633;display:grid;gap:14px}
+#auth h1{margin:0;font-size:38px;color:#1c1416}.sub{margin:0 0 6px;color:#6b6064;font-size:18px}
+.tabs{display:flex;background:#fde0e0;border-radius:30px}.tabs button{flex:1;background:none;color:#e63946;font-weight:700;border-radius:30px;padding:15px}
+.tabs button.on{background:#e63946;color:#fff}
+.field{display:flex;align-items:center;gap:12px;border:1.5px solid #ddd;border-radius:16px;padding:6px 16px;background:#fff}
+.field input{border:0;outline:0;padding:11px 0}.field:focus-within{border-color:#e63946}
+#eye{background:none;padding:0;color:#555}
+#profile{border:0;padding:0;margin:0;display:grid;gap:10px}#allergens label{display:inline-block;margin-right:10px}#allergens input{width:auto}
+.remember{display:flex;align-items:center;gap:8px;color:#6b6064}.remember input{width:20px;height:20px;accent-color:#e63946}
+.go{border-radius:30px;padding:17px;font-weight:700;font-size:19px}.foot{text-align:center;margin:6px 0 0;font-weight:600}.foot a{color:#e63946}
+@media(max-width:900px){#login{flex-direction:column}.hero{width:100%;max-width:460px;max-height:none}#auth{padding:28px 20px}}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
 <header><b>Twiggy Genie</b><button id="logout" hidden>Log out</button></header>
 
-<form id="auth" class="card">
-  <b id="title">Log in</b>
-  <input name="email" type="email" placeholder="Email" required>
-  <input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
-  <fieldset id="profile" hidden disabled style="border:0;padding:0;margin:0;display:grid;gap:10px">
+<div id="login">
+<img class="hero" src="/hero.jpg" alt="Twiggy Genie: order food with any AI assistant">
+<form id="auth">
+  <h1 id="title">Welcome Back!</h1>
+  <p class="sub" id="subtitle">Log in to continue ordering with Genie ✨</p>
+  <div class="tabs"><button type="button" id="tabLogin" class="on">Login</button><button type="button" id="tabSignup">Sign Up</button></div>
+  <label class="field"><span>✉️</span><input name="email" type="email" placeholder="Email address" required></label>
+  <label class="field"><span>🔒</span><input name="password" id="password" type="password" placeholder="Password" minlength="8" required><button type="button" id="eye" aria-label="Show password">👁</button></label>
+  <fieldset id="profile" hidden disabled>
     <input name="address" placeholder="Delivery address" required>
     <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
     <select name="diet"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select>
     <div>Allergens: <span id="allergens"></span></div>
     <input name="budget" type="number" min="1" value="500" placeholder="Default budget (Rs)">
   </fieldset>
-  <button>Continue</button>
-  <a href="#" id="switch">New here? Sign up</a>
+  <label class="remember"><input type="checkbox" id="remember" checked> Remember me</label>
   <div class="warn" id="authError"></div>
+  <button class="go" id="go">Log In →</button>
+  <p class="foot"><span id="footText">New to Twiggy?</span> <a href="#" id="switch">Create an account</a></p>
 </form>
+</div>
 
 <main id="app" hidden>
   <section class="card">
@@ -49,22 +66,31 @@ form#send{display:flex;gap:8px;margin-top:10px}
 <script>
 const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
-let signup = false, busy = false, token = sessionStorage.getItem("token");
+let signup = false, busy = false, token = sessionStorage.getItem("token") || localStorage.getItem("token");
 
 for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) {
   const l = el("label"), c = document.createElement("input");
   c.type = "checkbox"; c.value = a; l.append(c, " " + a.replace("_", " ")); $("#allergens").append(l);
 }
 function show() {
-  $("#auth").hidden = !!token; $("#app").hidden = !token; $("#logout").hidden = !token;
+  $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
   if (token) loadCart();
 }
-$("#switch").onclick = e => {
-  e.preventDefault(); signup = !signup;
+function setMode(isSignup) {
+  signup = isSignup;
   $("#profile").hidden = $("#profile").disabled = !signup;
-  $("#title").textContent = signup ? "Sign up" : "Log in";
-  $("#switch").textContent = signup ? "Have an account? Log in" : "New here? Sign up";
-};
+  $("#tabLogin").classList.toggle("on", !signup); $("#tabSignup").classList.toggle("on", signup);
+  $("#title").textContent = signup ? "Create Account" : "Welcome Back!";
+  $("#subtitle").textContent = signup ? "Tell Genie how you like to eat ✨" : "Log in to continue ordering with Genie ✨";
+  $("#go").textContent = signup ? "Sign Up →" : "Log In →";
+  $("#footText").textContent = signup ? "Have an account?" : "New to Twiggy?";
+  $("#switch").textContent = signup ? "Log in" : "Create an account";
+  $("#authError").textContent = "";
+}
+$("#tabLogin").onclick = () => setMode(false);
+$("#tabSignup").onclick = () => setMode(true);
+$("#switch").onclick = e => { e.preventDefault(); setMode(!signup); };
+$("#eye").onclick = () => { const p = $("#password"); p.type = p.type === "password" ? "text" : "password"; };
 $("#auth").onsubmit = async e => {
   e.preventDefault(); $("#authError").textContent = "";
   const body = Object.fromEntries(new FormData(e.target));
@@ -75,9 +101,9 @@ $("#auth").onsubmit = async e => {
   const r = await fetch(signup ? "/api/signup" : "/api/login", {method: "POST", body: JSON.stringify(body)});
   const data = await r.json();
   if (!r.ok) return $("#authError").textContent = data.error;
-  token = data.token; sessionStorage.setItem("token", token); e.target.reset(); show();
+  token = data.token; ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); show();
 };
-function logout() { sessionStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
+function logout() { sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
 $("#logout").onclick = logout;
 
 function renderCart(c) {

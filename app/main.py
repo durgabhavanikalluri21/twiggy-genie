@@ -43,6 +43,9 @@ PAGE = Path(__file__).resolve().parent.parent / "web" / "index.html"
 async def home(request: Request):
     return FileResponse(PAGE)
 
+async def hero(request: Request):
+    return FileResponse(PAGE.with_name("hero.jpg"))
+
 async def cart(request: Request):
     uid = auth.user_for_token(request.headers.get("authorization", "").removeprefix("Bearer "))
     if uid is None:
@@ -80,6 +83,7 @@ app = Starlette(lifespan=lifespan, routes=[
     Route("/api/eval/token", endpoint(eval_token), methods=["POST"]),
     Route("/api/signup", endpoint(signup), methods=["POST"]),
     Route("/", home),
+    Route("/hero.jpg", hero),
     Route("/api/cart", cart),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/login", endpoint(login), methods=["POST"]),
