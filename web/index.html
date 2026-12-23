@@ -28,8 +28,6 @@ form#send{display:flex;gap:8px;margin-top:10px}
 .remember{display:flex;align-items:center;gap:8px;color:#6b6064}.remember input{width:20px;height:20px;accent-color:#e63946}
 .go{border-radius:30px;padding:17px;font-weight:700;font-size:19px}.foot{text-align:center;margin:6px 0 0;font-weight:600}.foot a{color:#e63946}
 @media(max-width:900px){#login{flex-direction:column}.hero{width:100%;max-width:460px;max-height:none}#auth{padding:28px 20px}}
-#login.page2 .hero,#login.page2 .tabs,#login.page2 .remember,#login.page2 .foot{display:none}
-#back{background:none;color:#e63946;font-weight:700}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
@@ -53,7 +51,6 @@ form#send{display:flex;gap:8px;margin-top:10px}
   <label class="remember"><input type="checkbox" id="remember" checked> Remember me</label>
   <div class="warn" id="authError"></div>
   <button class="go" id="go">Log In →</button>
-  <button type="button" id="back" hidden>← Back</button>
   <p class="foot"><span id="footText">New to Twiggy?</span> <a href="#" id="switch">Create an account</a></p>
 </form>
 </div>
@@ -79,9 +76,7 @@ function show() {
   $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
   if (token) loadCart();
 }
-function step(second) {   // sign up: page 1 is email and password, page 2 is the food profile
-  $("#login").classList.toggle("page2", second);
-  $("#back").hidden = !second;
+function step(second) {   // sign up: step 1 is email and password, step 2 is the food profile
   $("#profile").hidden = $("#profile").disabled = !second;
   document.querySelectorAll(".field").forEach(f => f.hidden = second);
 }
@@ -95,7 +90,6 @@ function setMode(isSignup) {
   $("#switch").textContent = signup ? "Log in" : "Create an account";
   $("#authError").textContent = "";
 }
-$("#back").onclick = () => setMode(true);
 $("#tabLogin").onclick = () => setMode(false);
 $("#tabSignup").onclick = () => setMode(true);
 $("#switch").onclick = e => { e.preventDefault(); setMode(!signup); };

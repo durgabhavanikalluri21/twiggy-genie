@@ -39,7 +39,10 @@ async def llm(messages, tools):
         if r.is_error:
             logging.error("LLM %s: %s", r.status_code, r.text[:500])
         r.raise_for_status()
-        return r.json()["choices"][0]["message"]
+        data = r.json()
+        message = data["choices"][0]["message"]
+        message["_usage"] = data.get("usage") or {}
+        return message
 
 def _result(res):
     if res.is_error:
@@ -111,6 +114,10 @@ async def _turn(mcp, s, message):
             logging.exception("LLM failed after the cart changed")
             reply = {"content": "I updated your cart."}    # still show the preview
             break
+        usage = reply.pop("_usage", None)
+        if usage:
+            yield {"type": "usage", "input": usage.get("prompt_tokens", 0),
+                   "output": usage.get("completion_tokens", 0)}
         messages.append(reply)      # kept as received: some models attach data they need back
         if not reply.get("tool_calls"):
             break
