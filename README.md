@@ -1,19 +1,76 @@
-# Twiggy Genie (backend + MCP)
+# Twiggy Genie
+
+Order food from any MCP client, or from Genie, the built-in web agent.
+
+- **Web app:** https://twiggy-genie-jm32.onrender.com
+- **MCP endpoint:** https://twiggy-genie-jm32.onrender.com/mcp (Streamable HTTP, bearer token per user)
+
+The free host sleeps when idle, so the first request can take about a minute.
+
+## Get a test token
+
+    curl -X POST https://twiggy-genie-jm32.onrender.com/api/eval/token \
+      -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+
+Response: `{"token": "..."}`. Diet is `veg`, `jain`, `eggetarian` or `nonveg`.
+
+PowerShell:
+
+    Invoke-RestMethod -Method Post -Uri https://twiggy-genie-jm32.onrender.com/api/eval/token -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+
+## Connect an MCP client
+
+MCP Inspector: run `npx @modelcontextprotocol/inspector`, choose **Streamable HTTP**, enter the MCP endpoint
+and add the header `Authorization: Bearer <token>`.
+
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
+`track_order`, `cancel_order`.
+
+`place_order` needs the `confirmation_id` from `preview_order` (single use, 5 minutes, same user, unchanged cart).
+If the total is above Rs 2,000 or the user's budget, it also needs `confirm_high_amount: true`.
+
+## Run locally
 
     pip install -r requirements.txt
-    uvicorn app.main:app --port 8000      # seeds the database on start
+    export LLM_API_KEY=...        # PowerShell: $env:LLM_API_KEY="..."
+    python -m uvicorn app.main:app --port 8000
 
-Test token:
+The database is seeded from `data/` on start.
 
-    curl -X POST localhost:8000/api/eval/token -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+| Variable | Meaning |
+|---|---|
+| `LLM_API_KEY` | Key for the Genie agent (not needed for the MCP server) |
+| `LLM_MODEL` | Default `gemini-3.8-flash`; the deployment and evals use `gemini-3.5-flash-lite` |
+| `LLM_BASE_URL` | Any OpenAI-compatible endpoint |
+| `BASE_URL` | Public URL of the deployment, without a trailing slash |
 
-Use it as `Authorization: Bearer <token>` on `/mcp`. When deployed, set `BASE_URL=https://your-host`.
+## Tests and evals
 
-Tests: `python -m pytest`, then with the server running `python tests/smoke_mcp.py http://localhost:8000`.
+    python -m pytest
+    python evals/run.py          # server must be running
 
-## Genie agent
+The unit tests use a scripted stand-in for the model. The evals call the real model.
 
-Set `LLM_API_KEY` (Gemini by default). Optional: `LLM_MODEL`, `LLM_BASE_URL` for another OpenAI-compatible provider.
-`POST /api/chat` with a bearer token and `{"message": "..."}` streams events. Terminal chat: `python chat.py`.
+### Eval results (40 sample intents, gemini-3.5-flash-lite)
 
-The model cannot call `place_order`; the server places the order only after the user replies yes.
+| Metric | Value |
+|---|---|
+| Task success | 39/40 (98%) |
+| Constraint violations | 0 |
+| Average tool calls | 3.2 |
+| Average latency | 12.2 s (includes any rate-limit retry waits) |
+| Total cost at paid-tier price | $0.14 |
+
+The one failure is intent 5 ("10 paneer biryanis", Pune): no open restaurant in Pune serves paneer biryani,
+so Genie offered an alternative and the above-Rs-2,000 confirmation was never reached. A unit test covers that rule.
+
+How success is judged: the script checks the cart and tool calls (diet, allergen, total, no order without
+a yes, food was looked up, a question where one is expected). It does not grade how good a suggestion is
+or check the wording of suggestions for allergens.
+
+## Known limitations
+
+- SQLite on a free host: accounts, carts and orders are lost on restart. Chat history is held in memory.
+- ETA uses straight-line distance at 20 km/h, from the centre of the user's city (the address is not geocoded).
+- `is_open` is enforced; `open_hours` is shown but not enforced.
+- Allergies typed in chat but missing from the profile are handled only by the model, not by the code guardrails.
