@@ -33,7 +33,8 @@ def signup(b):
     if not b["email"] or len(b["password"]) < 8:
         raise ValueError("email and a password of 8+ characters are required")
     uid = auth.create_user(b["diet"], b.get("allergens", []), b["city"], b.get("budget", 500),
-                           b["email"].lower(), b["password"], b["address"])
+                           b["email"].lower(), b["password"], b["address"],
+                           str(b.get("name") or "").strip()[:60] or None, b.get("gender"))
     return {"token": auth.issue_token(uid)}
 
 def login(b):

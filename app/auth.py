@@ -1,6 +1,7 @@
 import hashlib, hmac, os, secrets, time
 from . import db
 
+GENDERS = {"female", "male", "other"}
 DIETS = {"veg", "jain", "eggetarian", "nonveg"}
 ALIASES = {"peanuts": "peanut", "tree nut": "tree_nut", "tree nuts": "tree_nut", "tree_nuts": "tree_nut",
            "eggs": "egg", "milk": "dairy", "lactose": "dairy", "wheat": "gluten", "soya": "soy", "prawn": "shellfish"}
@@ -8,11 +9,14 @@ ALIASES = {"peanuts": "peanut", "tree nut": "tree_nut", "tree nuts": "tree_nut",
 def _sha(s): return hashlib.sha256(s.encode()).hexdigest()
 def _scrypt(pw, salt): return hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1).hex()
 
-def create_user(diet, allergens, city, budget=500, email=None, password=None, address=None):
+def create_user(diet, allergens, city, budget=500, email=None, password=None, address=None,
+                name=None, gender=None):
     import json
     if diet not in DIETS:
         raise ValueError(f"diet must be one of {sorted(DIETS)}")
     allergens = [ALIASES.get(a.strip().lower(), a.strip().lower()) for a in allergens]
+    if gender and gender not in GENDERS:
+        raise ValueError(f"gender must be one of {sorted(GENDERS)}")
     pw = None
     if password:
         salt = os.urandom(16)
@@ -23,9 +27,9 @@ def create_user(diet, allergens, city, budget=500, email=None, password=None, ad
                         "WHERE lower(city)=lower(?)", (city,)).fetchone()
         if c["lat"] is None:
             raise ValueError("Unknown city")
-        return con.execute("INSERT INTO users(email,pw,address,city,lat,lng,diet,allergens,budget) "
-                           "VALUES(?,?,?,?,?,?,?,?,?)", (email, pw, address, c["city"], c["lat"], c["lng"],
-                           diet, json.dumps(allergens), budget)).lastrowid
+        return con.execute("INSERT INTO users(email,pw,address,city,lat,lng,diet,allergens,budget,name,gender) "
+                           "VALUES(?,?,?,?,?,?,?,?,?,?,?)", (email, pw, address, c["city"], c["lat"], c["lng"],
+                           diet, json.dumps(allergens), budget, name, gender)).lastrowid
 
 def issue_token(user_id, days=7):
     token = secrets.token_urlsafe(32)

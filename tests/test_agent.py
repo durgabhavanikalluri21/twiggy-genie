@@ -79,3 +79,11 @@ def test_order_needs_yes_and_second_yes_for_high_amount(monkeypatch):
 def test_asks_veg_words():
     assert agent.ASKS_VEG.search("veg biryani please") and agent.ASKS_VEG.search("Vegetarian food")
     assert not agent.ASKS_VEG.search("non veg biryani") and not agent.ASKS_VEG.search("non-vegetarian")
+
+def test_structured_reply_only_shows_real_dishes():
+    seen = {}
+    agent._collect("search_restaurants", [{"name": "R", "matching_dishes": [
+        {"dish_id": "D1", "name": "Dosa", "price": 90, "eta_minutes": 30, "veg_type": "veg", "rating": 4}]}], seen)
+    text, cards, quick = agent._structured('```json\n{"message":"Hi","dish_ids":["D1","FAKE"],"quick_replies":["yes","More"]}\n```', seen)
+    assert text == "Hi" and [c["dish_id"] for c in cards] == ["D1"] and quick == ["More"]
+    assert agent._structured("plain words", seen) == ("plain words", None, [])

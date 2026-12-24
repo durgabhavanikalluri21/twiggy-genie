@@ -183,7 +183,7 @@ def clear_cart(uid):
 def profile(uid):
     with db.connect() as con:
         u = _user(con, uid)
-    return {k: u[k] for k in ("diet", "allergens", "city", "budget")}
+    return {k: u[k] for k in ("diet", "allergens", "city", "budget", "name", "gender")}
 
 def for_you(uid):
     """Dashboard data: the profile, and only what matches it."""

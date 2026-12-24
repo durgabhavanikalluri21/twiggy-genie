@@ -27,3 +27,7 @@ def connect():
 def init():
     with connect() as con:
         con.executescript(SCHEMA)
+        have = {r["name"] for r in con.execute("PRAGMA table_info(users)")}
+        for col in ("name", "gender"):          # databases created before these existed
+            if col not in have:
+                con.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")

@@ -7,6 +7,12 @@ Order food from any MCP client, or from Genie, the built-in web agent.
 
 The free host sleeps when idle, so the first request can take about a minute.
 
+## Chat and registration
+
+Sign-up collects name, gender, address, diet, allergens and budget; the avatar is drawn from gender.
+The model answers with JSON (message, dish ids, quick replies). The server builds food cards only from
+tool results, and the page shows them with an order card and tap buttons.
+
 ## Profile personalisation
 
 Dashboard and agent follow the profile. Vegetarian, Jain and Eggetarian are enforced safety rules.

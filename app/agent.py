@@ -23,7 +23,11 @@ SYSTEM = """You are Genie, Twiggy's food ordering assistant.
 - To change a quantity call add_to_cart with the new quantity; 0 removes a dish. To swap, remove then add.
 - Never say an order is placed, confirmed or on its way.
 - You cannot place orders. The app shows a preview and places the order when the user says yes.
-- Reply in the user's language, briefly."""
+- Reply in the user's language, briefly.
+- Your final answer must be only this JSON object, with no code fence:
+  {"message": "one or two short sentences", "dish_ids": ["ids of up to 6 dishes to show as cards"],
+   "quick_replies": ["up to 3 short things the user might say next"]}
+- dish_ids must come from tool results. The app shows the cards, so do not list dishes in message."""
 
 ASKS_VEG = re.compile(r"(?<!non )(?<!non-)\b(veg|veggie|vegetarian)\b", re.I)
 DIET_RULES = {
@@ -68,6 +72,33 @@ def _summary(p):
     if p["warnings"]:
         text += "\nWarning: " + "; ".join(p["warnings"])
     return text + "\nReply yes to place the order."
+
+def _collect(name, out, seen):
+    """Remember dish facts from tool results, so cards never show anything the model made up."""
+    if name == "search_restaurants" and isinstance(out, list):
+        for r in out:
+            for m in r["matching_dishes"]:
+                seen[m["dish_id"]] = {**m, "restaurant": r["name"]}
+        return [m["dish_id"] for r in out for m in r["matching_dishes"][:1]]
+    if name == "get_menu" and "dishes" in out:
+        for d in out["dishes"]:
+            if not d["not_allowed_reason"]:
+                seen[d["dish_id"]] = {**d, "restaurant": out["name"]}
+    return []
+
+def _structured(content, seen):
+    """(message, cards, quick_replies) from the model's answer. Plain text still works."""
+    text = (content or "").strip()
+    try:
+        data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+        message = str(data["message"])
+    except (ValueError, KeyError, TypeError):
+        return text, None, []
+    ids = data.get("dish_ids") if isinstance(data.get("dish_ids"), list) else []
+    quick = data.get("quick_replies") if isinstance(data.get("quick_replies"), list) else []
+    keys = ("dish_id", "name", "restaurant", "price", "eta_minutes", "veg_type", "rating")
+    cards = [{k: seen[i].get(k) for k in keys} for i in dict.fromkeys(map(str, ids)) if i in seen][:6]
+    return message, cards, [str(q)[:60] for q in quick if not YES.fullmatch(str(q))][:3]
 
 async def turn(token, message):
     """Yields events: {type: tool|reply|cart|error, ...}"""
@@ -116,7 +147,7 @@ async def _turn(mcp, s, message):
               "parameters": t.input_schema}} for t in (await mcp.list_tools()).tools if t.name not in HIDDEN]
     allowed = {t["function"]["name"] for t in tools}
     messages = [{"role": "system", "content": SYSTEM + "\n- " + DIET_RULES[s["diet"]]}, *history, {"role": "user", "content": message}]
-    cart_touched = False
+    cart_touched, found, seen = False, [], s.setdefault("seen", {})
     for _ in range(MAX_ROUNDS):
         try:
             reply = await llm(messages, tools)
@@ -147,6 +178,8 @@ async def _turn(mcp, s, message):
             except json.JSONDecodeError:
                 args, out = {}, {"error": "arguments were not valid JSON"}
             cart_touched |= name in ("add_to_cart", "view_cart") and "error" not in out
+            if "error" not in out:
+                found = _collect(name, out, seen) or found
             yield {"type": "tool", "name": name, "args": args, "result": out}
             if name == "add_to_cart" and "error" not in out:
                 yield {"type": "cart", "cart": out}      # update the cart panel right away
@@ -154,14 +187,18 @@ async def _turn(mcp, s, message):
     else:
         reply = {"content": "I could not finish that. Please try rephrasing."}
 
-    text = reply.get("content") or ""
+    text, cards, quick = _structured(reply.get("content"), seen)
+    if cards is None:       # not structured: show what the search found
+        cards = [] if cart_touched else _structured(json.dumps({"message": "", "dish_ids": found[:4]}), seen)[1]
     if CLAIMS.search(text):
         text = "Nothing has been ordered yet."
+    said, order_preview = text, None
     if cart_touched:
         preview = _result(await mcp.call_tool("preview_order", {}))
         if "error" not in preview:
             yield {"type": "tool", "name": "preview_order", "args": {}, "result": preview}
             s["pending"] = preview
+            order_preview, cards = preview, []
             text = (text + "\n\n" + _summary(preview)).strip()
     history[:] = messages[1:]
     history.append({"role": "assistant", "content": text})
@@ -169,4 +206,5 @@ async def _turn(mcp, s, message):
     users = [i for i, m in enumerate(history) if m.get("role") == "user"]
     if len(users) > 8:
         del history[:users[-8]]
-    yield {"type": "reply", "text": text}
+    yield {"type": "reply", "text": text, "message": said, "cards": cards, "quick_replies": quick,
+           "preview": order_preview}

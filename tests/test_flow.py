@@ -90,3 +90,14 @@ def test_shown_food_matches_diet():
                 kinds[d["dish_id"]] = d["veg_type"]
         assert shown and {kinds[i] for i in shown if i in kinds} <= allowed
     assert services.search_restaurants(uid, veg_only=True)      # a nonveg user can still ask for veg
+
+
+def test_old_database_gets_new_columns(tmp_path, monkeypatch):
+    from app import db
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "old.db"))
+    with db.connect() as con:
+        con.execute("CREATE TABLE users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, pw TEXT, address TEXT, "
+                    "city TEXT, lat REAL, lng REAL, diet TEXT, allergens TEXT, budget INT)")
+    db.init(); db.init()
+    with db.connect() as con:
+        assert {"name", "gender"} <= {r["name"] for r in con.execute("PRAGMA table_info(users)")}

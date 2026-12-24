@@ -68,6 +68,17 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
 .cards .icon{font-size:48px;align-self:center}
 #picks .cards{grid-template-columns:repeat(3,1fr)}#picks .pick{text-align:left;padding:14px;gap:4px}#picks .pick span{color:#776d85;font-size:14px}
 @media(max-width:900px){#picks .cards{grid-template-columns:1fr}}
+#me{display:flex;align-items:center;gap:8px;margin-left:auto}#me img{width:40px;height:40px;border-radius:50%;border:2px solid #fff}
+.line{display:flex;gap:8px;align-items:flex-end}.from-me{flex-direction:row-reverse}.line .msg{max-width:78%}
+.who{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:#ffe1e6;font-size:20px}
+.typing{color:#cd0a2f;animation:blink 1s infinite alternate}@keyframes blink{to{opacity:.3}}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding-left:42px}
+.food{display:grid;gap:4px;border:1px solid #ffd5dc;border-radius:14px;padding:12px}.food span{color:#776d85;font-size:13px}
+.order{margin-left:42px;border:2px solid #ffd5dc;border-radius:16px;padding:14px;display:grid;gap:6px;max-width:420px}.order .row{margin:0}
+#log button.no{background:#ffe1e6;color:#1f1433}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding-left:42px}#log .quick button{background:#ffe1e6;color:#cd0a2f;border-radius:20px}
+#log>*{flex-shrink:0}
+@media(max-width:700px){.foods,.quick{padding-left:0}.order{margin-left:0}}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
@@ -78,6 +89,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
     <button id="navExplore">🍴 Explore</button>
     <button id="navOrders">🕘 Orders</button>
   </nav>
+  <div id="me" hidden><img alt=""><b></b></div>
   <button id="logout" hidden>↪ Log out</button>
 </header>
 
@@ -87,13 +99,17 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
 <img class="deco pizza" src="/assets/pizza.png" alt=""><img class="deco mood" src="/assets/mood.png" alt="Good food, good mood">
 <img class="hero" src="/hero.jpg" alt="Twiggy Genie: order food with any AI assistant">
 <form id="auth">
-  <img class="avatar" src="/assets/avatar.jpg" alt="">
+  <img class="avatar" id="face" alt="Your avatar">
   <h1 id="title">Welcome Back!</h1>
   <p class="sub" id="subtitle">Log in to continue ordering with Genie ✨</p>
   <div class="tabs"><button type="button" id="tabLogin" class="on">Login</button><button type="button" id="tabSignup">Sign Up</button></div>
   <label class="field"><span>✉️</span><input name="email" type="email" placeholder="Email address" required></label>
   <label class="field"><span>🔒</span><input name="password" id="password" type="password" placeholder="Password" minlength="8" required><button type="button" id="eye" aria-label="Show password">👁</button></label>
   <fieldset id="profile" hidden disabled>
+    <div class="box"><i>👤</i><div><b>Your Name</b><input name="name" placeholder="Full name" maxlength="60" required></div></div>
+    <div class="box"><i>🧑</i><div><b>Gender</b><div class="choices">
+      <label><input type="radio" name="gender" value="female" required> Female</label><label><input type="radio" name="gender" value="male"> Male</label>
+      <label><input type="radio" name="gender" value="other"> Other</label></div></div></div>
     <div class="box"><i>📍</i><div><b>Delivery Address</b><input name="address" placeholder="House, street, area" required>
       <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></div></div>
     <div class="box"><i>🌿</i><div><b>Food Preference</b><div class="choices">
@@ -115,7 +131,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
     <div id="home">
       <div class="intro">
         <div>
-          <h1>Hi there! 👋<br>Order your favourite food<br>with <em>Twiggy Genie</em></h1>
+          <h1><span id="hello">Hi there!</span> 👋<br>Order your favourite food<br>with <em>Twiggy Genie</em></h1>
           <p>Just ask your agent, and we'll get it for you!</p>
           <p id="foryou"></p>
           <div class="pills"><span>⚡ AI Agent Powered</span><span>🛵 Fast Delivery</span><span>✅ Secure &amp; Reliable</span></div>
@@ -138,6 +154,18 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
 <script>
 const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+// avatar drawn from the registered gender
+function avatarFor(gender) {
+  if (gender === "female") return "/assets/avatar.jpg";
+  const hair = gender === "male" ? '<path d="M28 47c-3-22 10-32 23-32s25 8 21 32c-3-9-6-13-9-16-10 6-24 7-32 5z" fill="#3b2420"/>' : '<path d="M26 60c-6-30 7-46 24-46s31 15 24 46l-8-2V38H34v20z" fill="#5a3a2e"/>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffc2cf"/><path d="M18 100c2-22 16-29 32-29s30 7 32 29z" fill="' +
+    (gender === "male" ? "#2f6fb3" : "#7b52ab") + '"/><circle cx="50" cy="45" r="22" fill="#f2b896"/>' + hair +
+    '<circle cx="42" cy="47" r="2.6" fill="#2a1a16"/><circle cx="58" cy="47" r="2.6" fill="#2a1a16"/><path d="M42 56q8 7 16 0" stroke="#a33" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+let myAvatar = avatarFor("other");
+$("#face").src = myAvatar;
+document.querySelectorAll("[name=gender]").forEach(r => r.onchange = () => $("#face").src = avatarFor(r.value));
 let signup = false, busy = false, token = sessionStorage.getItem("token") || localStorage.getItem("token");
 
 for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) {
@@ -184,9 +212,9 @@ $("#auth").onsubmit = async e => {
   const r = await fetch(signup ? "/api/signup" : "/api/login", {method: "POST", body: JSON.stringify(body)});
   const data = await r.json();
   if (!r.ok) return $("#authError").textContent = data.error;
-  token = data.token; ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); setMode(false); show();
+  token = data.token; $("#face").src = avatarFor("other"); ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); setMode(false); show();
 };
-function logout() { view(false); listening?.abort(); window.speechSynthesis?.cancel(); sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
+function logout() { view(false); listening?.abort(); window.speechSynthesis?.cancel(); sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#me").hidden = true; $("#log").replaceChildren(); renderCart(null); show(); }
 $("#logout").onclick = logout;
 
 function renderCart(c) {
@@ -213,6 +241,9 @@ async function loadForYou() {   // show only what this profile can order
   const r = await api("/api/foryou");
   if (!r.ok) return;
   const p = await r.json();
+  myAvatar = avatarFor(p.gender || "other");
+  $("#me img").src = myAvatar; $("#me b").textContent = p.name || ""; $("#me").hidden = false;
+  $("#hello").textContent = p.name ? `Hi ${p.name.split(" ")[0]}!` : "Hi there!";
   const diet = {veg: "Vegetarian", nonveg: "Non-Vegetarian", jain: "Jain", eggetarian: "Eggetarian"}[p.diet];
   $("#foryou").textContent = `For you: ${diet} · ${p.city}` + (p.budget ? ` · dishes up to ₹${p.budget}` : "") +
     (p.allergens.length ? ` · no ${p.allergens.join(", ").replaceAll("_", " ")}` : "");
@@ -278,15 +309,49 @@ if (Recognition) {
   };
 }
 
+const DOT = {veg: "🟢", egg: "🟡", nonveg: "🔴"};
+function say(who, content) {      // one chat row: avatar + bubble, cards or buttons
+  const row = el("div", "", "line from-" + who), face = el(who === "me" ? "img" : "span", who === "me" ? "" : "🧞", "who");
+  if (who === "me") { face.src = myAvatar; face.alt = ""; }
+  row.append(face, content); return add(row);
+}
+function button(label, cls, onclick) { const b = el("button", label, cls); b.type = "button"; b.onclick = onclick; return b; }
+function foodCards(cards, spoken) {
+  const grid = el("div", "", "foods");
+  for (const d of cards) {
+    const c = el("div", "", "food");
+    c.append(el("b", `${DOT[d.veg_type] || ""} ${d.name}`), el("span", d.restaurant), el("span", `${d.eta_minutes} min · ★ ${d.rating}`), el("strong", `₹${d.price}`),
+      button("+ Add", "", () => send(`Add 1 ${d.name} from ${d.restaurant} to my cart`, spoken)));
+    grid.append(c);
+  }
+  return grid;
+}
+function orderCard(p, spoken) {
+  const c = el("div", "", "order confirm"); c.append(el("b", `🧾 ${p.restaurant}`));
+  for (const i of p.items) { const r = el("div", "", "row"); r.append(el("span", `${i.qty} x ${i.name}`), el("span", `₹${i.qty * i.price}`)); c.append(r); }
+  const t = el("div", "", "row"); t.append(el("b", "Total"), el("b", `₹${p.total}`)); c.append(t, el("div", `ETA about ${p.eta_minutes} min`));
+  for (const w of p.warnings) c.append(el("div", "⚠️ " + w, "warn"));
+  c.append(button("✔ Yes, place the order", "yes", () => send("yes", spoken)),
+           button("✖ Not now", "no", () => c.remove()));
+  return c;
+}
+function render(e, spoken) {
+  const text = e.message ?? e.text;
+  if (text) say("bot", el("div", text, "msg bot"));
+  if (e.cards?.length) add(foodCards(e.cards, spoken));
+  if (e.preview) add(orderCard(e.preview, spoken));
+  if (e.quick_replies?.length) { const q = el("div", "", "quick confirm"); for (const s of e.quick_replies) q.append(button(s, "", () => send(s, spoken))); add(q); }
+  if (spoken) speak(e.text);
+}
+
 async function send(message, spoken) {
   if (busy) return;
   window.speechSynthesis?.cancel();
   view(true);
   busy = true; $("#send button:last-child").disabled = true;
   document.querySelectorAll(".confirm").forEach(b => b.remove());
-  add(el("div", message, "msg me"));
-  const wait = add(el("div", "Thinking…", "msg bot"));
-  let preview = null;
+  say("me", el("div", message, "msg me"));
+  const wait = say("bot", el("div", "● ● ●", "msg bot typing"));
   try {
     const r = await fetch("/api/chat", {method: "POST", headers: {Authorization: "Bearer " + token}, body: JSON.stringify({message})});
     if (r.status === 401) return logout();
@@ -301,15 +366,12 @@ async function send(message, spoken) {
         const e = JSON.parse(part.slice(6));
         if (e.type === "tool") {
           const d = el("details");
-          d.append(el("summary", "🔧 " + e.name + " " + JSON.stringify(e.args)), el("pre", JSON.stringify(e.result, null, 1)));
+          d.append(el("summary", "🔧 " + e.name.replaceAll("_", " ") + " " + Object.entries(e.args).map(([k, v]) => `${k.replaceAll("_", " ")}: ${v}`).join(", ")), el("pre", JSON.stringify(e.result, null, 1)));
           add(d); add(wait);
-          if (e.name === "preview_order") preview = e.result;
-          if (e.name === "place_order") preview = null;
         } else if (e.type === "cart") renderCart(e.cart);
-        else if (e.text) { add(el("div", e.text, "msg bot")); if (e.text.includes("Reply yes")) preview = true; if (spoken) speak(e.text); }
+        else if (e.text) render(e, spoken);
       }
     }
-    if (preview) { const b = add(el("button", "Yes, place the order", "confirm")); b.onclick = () => send("yes", spoken); }
   } catch { add(el("div", "Connection problem. Please try again.", "msg bot")); }
   finally { wait.remove(); busy = false; $("#send button:last-child").disabled = false; }
 }
