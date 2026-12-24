@@ -74,3 +74,8 @@ def test_order_needs_yes_and_second_yes_for_high_amount(monkeypatch):
     finally:
         server.should_exit = True
         thread.join(5)
+
+
+def test_asks_veg_words():
+    assert agent.ASKS_VEG.search("veg biryani please") and agent.ASKS_VEG.search("Vegetarian food")
+    assert not agent.ASKS_VEG.search("non veg biryani") and not agent.ASKS_VEG.search("non-vegetarian")

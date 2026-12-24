@@ -66,3 +66,27 @@ def test_web_signup_login_and_cart():
     assert c.get("/api/orders", headers=auth_header).json() == []
     assert c.delete("/api/cart", headers=auth_header).json()["items"] == []
     assert c.get("/assets/genie.jpg").status_code == 200
+
+
+def test_lists_follow_profile():
+    from app import auth, db, services
+    uid = auth.user_for_token(auth.issue_token(auth.create_user("veg", ["peanut"], "Bengaluru", 200)))
+    found = services.search_restaurants(uid, limit=100)
+    assert found and all(m["price"] <= 200 for r in found for m in r["matching_dishes"])
+    mine = services.for_you(uid)
+    assert mine["budget"] == 200 and mine["cuisines"] == sorted({r["cuisine"] for r in found})
+
+
+def test_shown_food_matches_diet():
+    from app import auth, services
+    for diet, allowed in (("veg", {"veg"}), ("nonveg", {"nonveg", "egg"})):
+        uid = auth.user_for_token(auth.issue_token(auth.create_user(diet, [], "Bengaluru", 500)))
+        mine = services.for_you(uid)
+        shown = [m["dish_id"] for m in mine["dishes"]]
+        shown += [m["dish_id"] for r in services.search_restaurants(uid, limit=100) for m in r["matching_dishes"]]
+        kinds = {}
+        for r in services.search_restaurants(uid, limit=100):
+            for d in services.get_menu(uid, r["restaurant_id"])["dishes"]:
+                kinds[d["dish_id"]] = d["veg_type"]
+        assert shown and {kinds[i] for i in shown if i in kinds} <= allowed
+    assert services.search_restaurants(uid, veg_only=True)      # a nonveg user can still ask for veg

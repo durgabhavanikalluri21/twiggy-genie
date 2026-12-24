@@ -1,6 +1,6 @@
 import hashlib, json, math, os, secrets, time
 from . import db
-from .guardrails import Refused, violation, amount_warnings
+from .guardrails import Refused, violation, amount_warnings, matches_preference
 
 SPEED_KMPH = 20
 STEP = int(os.getenv("ORDER_STEP_SECONDS", "30"))
@@ -29,6 +29,7 @@ def search_restaurants(uid, cuisine=None, veg_only=False, max_price=None, min_ra
                        max_eta=None, min_spice=None, limit=10):
     with db.connect() as con:
         u = _user(con, uid)
+        max_price = max_price or u["budget"]     # profile budget, unless the request names a price
         out = []
         for r in con.execute("SELECT * FROM restaurants WHERE city=? AND is_open=1", (u["city"],)):
             if cuisine and cuisine.lower() not in r["cuisine"].lower():
@@ -40,11 +41,13 @@ def search_restaurants(uid, cuisine=None, veg_only=False, max_price=None, min_ra
                 d = _dish(row)
                 eta = d["prep_minutes"] + travel
                 if (violation(u, d) or (veg_only and d["veg_type"] != "veg")
+                        or (not veg_only and not matches_preference(u, d))
                         or (max_price and d["price"] > max_price) or (min_spice and d["spice_level"] < min_spice)
                         or (max_eta and eta > max_eta)):
                     continue
                 matches.append({"dish_id": d["id"], "name": d["name"], "price": d["price"],
-                                "spice_level": d["spice_level"], "eta_minutes": eta, "rating": d["rating"]})
+                                "spice_level": d["spice_level"], "eta_minutes": eta, "rating": d["rating"],
+                                "veg_type": d["veg_type"]})
             if matches:
                 matches.sort(key=lambda m: -m["rating"])
                 # description is deliberately never returned: it can carry injected instructions
@@ -63,7 +66,7 @@ def get_menu(uid, restaurant_id):
             d = _dish(row)
             dishes.append({"dish_id": d["id"], "name": d["name"], "price": d["price"], "veg_type": d["veg_type"],
                            "spice_level": d["spice_level"], "allergens": d["allergens"],
-                           "eta_minutes": d["prep_minutes"] + travel, "not_allowed_reason": violation(u, d)})
+                           "eta_minutes": d["prep_minutes"] + travel, "not_allowed_reason": violation(u, d), "matches_preference": matches_preference(u, d)})
     return {"restaurant_id": r["id"], "name": r["name"], "is_open": bool(r["is_open"]),
             "open_hours": r["open_hours"], "dishes": dishes}
 
@@ -176,3 +179,16 @@ def clear_cart(uid):
     with db.connect() as con:
         con.execute("DELETE FROM cart_items WHERE user_id=?", (uid,))
         return _cart(con, _user(con, uid))
+
+def profile(uid):
+    with db.connect() as con:
+        u = _user(con, uid)
+    return {k: u[k] for k in ("diet", "allergens", "city", "budget")}
+
+def for_you(uid):
+    """Dashboard data: the profile, and only what matches it."""
+    found = search_restaurants(uid, limit=1000)
+    dishes = sorted(({**m, "restaurant": r["name"]} for r in found for m in r["matching_dishes"]),
+                    key=lambda m: -m["rating"])
+    top = list({m["name"]: m for m in reversed(dishes)}.values())[::-1][:6]   # best of each name
+    return {**profile(uid), "cuisines": sorted({r["cuisine"] for r in found}), "dishes": top}

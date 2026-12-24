@@ -18,6 +18,11 @@ def violation(user, dish):
         return "non-vegetarian"
     return None
 
+def matches_preference(user, dish):
+    """What to SHOW this user. Non-vegetarians are shown non-veg and egg dishes.
+    Not a safety rule: they may still order a veg dish they ask for."""
+    return not (user["diet"] == "nonveg" and dish["veg_type"] == "veg")
+
 def amount_warnings(user, total):
     out = []
     if total > HIGH_VALUE:

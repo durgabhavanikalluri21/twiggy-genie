@@ -64,6 +64,12 @@ async def orders(request: Request):
         return JSONResponse({"error": "not logged in"}, 401)
     return JSONResponse(services.list_orders(uid))
 
+async def for_you(request: Request):
+    uid = auth.user_for_token(request.headers.get("authorization", "").removeprefix("Bearer "))
+    if uid is None:
+        return JSONResponse({"error": "not logged in"}, 401)
+    return JSONResponse(services.for_you(uid))
+
 async def chat(request: Request):
     token = request.headers.get("authorization", "").removeprefix("Bearer ")
     if auth.user_for_token(token) is None:
@@ -95,6 +101,7 @@ app = Starlette(lifespan=lifespan, routes=[
     Route("/hero.jpg", hero),
     Route("/api/cart", cart, methods=["GET", "DELETE"]),
     Route("/api/orders", orders),
+    Route("/api/foryou", for_you),
     Mount("/assets", StaticFiles(directory=PAGE.parent / "assets")),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/login", endpoint(login), methods=["POST"]),

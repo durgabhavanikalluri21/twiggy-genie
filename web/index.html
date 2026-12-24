@@ -65,6 +65,9 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
 #login.page2 #go{background:#e0103a}#login.page2 #back{background:#ffd5dc;color:#1f1433;border-radius:30px;padding:15px}
 @media(max-width:900px){#app{grid-template-columns:1fr}.genie{display:none}.cards{grid-template-columns:repeat(2,1fr)}aside{min-height:0}#login.page2 .deco{display:none}}
 #login.page2 select,#login.page2 input[name=address],#login.page2 input[name=budget]{background:#fff;color:#1f1433}
+.cards .icon{font-size:48px;align-self:center}
+#picks .cards{grid-template-columns:repeat(3,1fr)}#picks .pick{text-align:left;padding:14px;gap:4px}#picks .pick span{color:#776d85;font-size:14px}
+@media(max-width:900px){#picks .cards{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
@@ -114,6 +117,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
         <div>
           <h1>Hi there! 👋<br>Order your favourite food<br>with <em>Twiggy Genie</em></h1>
           <p>Just ask your agent, and we'll get it for you!</p>
+          <p id="foryou"></p>
           <div class="pills"><span>⚡ AI Agent Powered</span><span>🛵 Fast Delivery</span><span>✅ Secure &amp; Reliable</span></div>
         </div>
         <img class="genie" src="/assets/genie.jpg" alt="Genie, a robot chef">
@@ -125,6 +129,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
       <div class="row"><h3>🍴 Popular Cuisines</h3><a href="#" id="viewAll">View all →</a></div>
       <div class="cards"><button type="button" class="cuisine" data-ask="Show me Biryani dishes"><img src="/assets/biryani.jpg" alt=""><b>Biryani</b></button><button type="button" class="cuisine" data-ask="Show me South Indian dishes"><img src="/assets/south.jpg" alt=""><b>South Indian</b></button><button type="button" class="cuisine" data-ask="Show me Chinese dishes"><img src="/assets/chinese.jpg" alt=""><b>Chinese</b></button><button type="button" class="cuisine" data-ask="Show me Desserts dishes"><img src="/assets/dessert.jpg" alt=""><b>Desserts</b></button></div>
     </div>
+    <div id="picks"><h3>⭐ Dishes for you</h3><div class="cards"></div></div>
     <footer>✨ <b>Powered by Twiggy Genie Agents</b><br><small>Smart. Personal. Always here for you.</small></footer>
   </section>
   <aside><div class="row"><h3>🛒 Your cart</h3><button type="button" id="clear" aria-label="Empty the cart">🗑</button></div><div id="cart"></div></aside>
@@ -141,7 +146,7 @@ for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) 
 }
 function show() {
   $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
-  if (token) loadCart();
+  if (token) { loadCart(); loadForYou(); }
 }
 function step(second) {   // sign up: page 1 is email and password, page 2 is the food profile
   $("#login").classList.toggle("page2", second);
@@ -204,8 +209,36 @@ async function loadCart() {
   if (r.status === 401) return logout();
   if (r.ok) renderCart(await r.json());
 }
+async function loadForYou() {   // show only what this profile can order
+  const r = await api("/api/foryou");
+  if (!r.ok) return;
+  const p = await r.json();
+  const diet = {veg: "Vegetarian", nonveg: "Non-Vegetarian", jain: "Jain", eggetarian: "Eggetarian"}[p.diet];
+  $("#foryou").textContent = `For you: ${diet} · ${p.city}` + (p.budget ? ` · dishes up to ₹${p.budget}` : "") +
+    (p.allergens.length ? ` · no ${p.allergens.join(", ").replaceAll("_", " ")}` : "");
+  const box = $("#cuisines .cards"), known = [...box.querySelectorAll(".cuisine")];
+  box.querySelectorAll(".extra").forEach(b => b.remove());
+  const picks = $("#picks .cards"); picks.replaceChildren();
+  for (const d of p.dishes) {
+    const b = el("button", "", "pick"); b.type = "button";
+    b.append(el("b", `${{veg: "🟢", egg: "🟡 Egg ·", nonveg: "🔴"}[d.veg_type]} ${d.name}`), el("span", d.restaurant), el("span", `₹${d.price} · ${d.eta_minutes} min · ★ ${d.rating}`));
+    b.onclick = () => send(`Add 1 ${d.name} from ${d.restaurant} to my cart`); picks.append(b);
+  }
+  const meat = p.diet === "nonveg";     // most cuisine photos show vegetarian food
+  for (const b of known) {
+    const img = b.querySelector("img"), veg = meat && b.querySelector("b").textContent !== "Biryani";
+    if (img) img.hidden = veg;
+    b.querySelector(".icon")?.remove();
+    if (veg) b.prepend(el("span", "🍽️", "icon"));
+  }
+  for (const b of known) b.hidden = !p.cuisines.includes(b.querySelector("b").textContent);
+  for (const name of p.cuisines.filter(n => !known.some(b => b.querySelector("b").textContent === n))) {
+    const b = el("button", "", "cuisine extra"); b.type = "button";
+    b.append(el("span", "🍽️", "icon"), el("b", name)); b.onclick = () => send(`Show me ${name} dishes`); box.append(b);
+  }
+}
 function view(chat) {   // the welcome screen, or the conversation
-  $("#home").hidden = $("#cuisines").hidden = chat; $("#log").hidden = !chat;
+  $("#home").hidden = $("#cuisines").hidden = $("#picks").hidden = chat; $("#log").hidden = !chat;
   $("#navHome").classList.toggle("on", !chat);
 }
 $("#navHome").onclick = () => view(false);

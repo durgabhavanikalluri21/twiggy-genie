@@ -7,6 +7,12 @@ Order food from any MCP client, or from Genie, the built-in web agent.
 
 The free host sleeps when idle, so the first request can take about a minute.
 
+## Profile personalisation
+
+Dashboard and agent follow the profile. Vegetarian, Jain and Eggetarian are enforced safety rules.
+Non-Vegetarian is a display preference: non-veg and egg dishes are shown, and vegetarian dishes
+appear only when asked for ("veg biryani"). The dataset has no non-veg desserts.
+
 ## Get a test token
 
     curl -X POST https://twiggy-genie-jm32.onrender.com/api/eval/token \

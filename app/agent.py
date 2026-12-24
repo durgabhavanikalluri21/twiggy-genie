@@ -5,6 +5,7 @@ import asyncio, json, logging, os, re
 import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
+from . import auth, services
 
 BASE_URL = os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
 MODEL = os.getenv("LLM_MODEL", "gemini-3.8-flash")
@@ -18,10 +19,20 @@ SYSTEM = """You are Genie, Twiggy's food ordering assistant.
 - If the request is too vague ("something nice", or "make it two" with nothing to refer to), ask ONE short question.
 - Respect every limit the user states (price, time, spice, allergies). max_price is per dish, so check the cart total too.
 - If nothing safe matches, say so and offer an alternative.
+- Search already applies the user's city, diet, allergens and budget. Never list a menu dish that has not_allowed_reason.
 - To change a quantity call add_to_cart with the new quantity; 0 removes a dish. To swap, remove then add.
 - Never say an order is placed, confirmed or on its way.
 - You cannot place orders. The app shows a preview and places the order when the user says yes.
 - Reply in the user's language, briefly."""
+
+ASKS_VEG = re.compile(r"(?<!non )(?<!non-)\b(veg|veggie|vegetarian)\b", re.I)
+DIET_RULES = {
+    "veg": "The user is Vegetarian. Suggest vegetarian food only.",
+    "jain": "The user is Jain. Suggest Jain-friendly vegetarian food only.",
+    "eggetarian": "The user is Eggetarian. Suggest vegetarian and egg dishes only.",
+    "nonveg": ("The user is Non-Vegetarian. Suggest non-veg and egg dishes only, unless this message asks "
+               "for vegetarian food. If nothing is found, say they can ask for a veg dish by name."),
+}
 
 CLAIMS = re.compile(r"order(ed| is| has been)? (placed|confirmed)|placed your order|on its way", re.I)
 
@@ -62,6 +73,7 @@ async def turn(token, message):
     """Yields events: {type: tool|reply|cart|error, ...}"""
     s = SESSIONS.setdefault(token, {"history": [], "pending": None, "lock": asyncio.Lock()})
     url = f"http://127.0.0.1:{os.getenv('PORT', '8000')}/mcp"
+    s["diet"] = services.profile(auth.user_for_token(token))["diet"]
     async with s["lock"]:
         async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"}, timeout=30) as http:
             async with Client(streamable_http_client(url, http_client=http)) as mcp:
@@ -103,7 +115,7 @@ async def _turn(mcp, s, message):
     tools = [{"type": "function", "function": {"name": t.name, "description": t.description,
               "parameters": t.input_schema}} for t in (await mcp.list_tools()).tools if t.name not in HIDDEN]
     allowed = {t["function"]["name"] for t in tools}
-    messages = [{"role": "system", "content": SYSTEM}, *history, {"role": "user", "content": message}]
+    messages = [{"role": "system", "content": SYSTEM + "\n- " + DIET_RULES[s["diet"]]}, *history, {"role": "user", "content": message}]
     cart_touched = False
     for _ in range(MAX_ROUNDS):
         try:
@@ -125,7 +137,13 @@ async def _turn(mcp, s, message):
             name = call["function"]["name"]
             try:
                 args = json.loads(call["function"]["arguments"] or "{}")
+                wants_veg = s["diet"] != "nonveg" or bool(ASKS_VEG.search(message))
+                if not wants_veg:
+                    args.pop("veg_only", None)      # the profile decides, not the model
                 out = _result(await mcp.call_tool(name, args)) if name in allowed else {"error": "not allowed"}
+                if name == "get_menu" and "error" not in out:      # the model sees only matching dishes
+                    out["dishes"] = [d for d in out["dishes"] if not d["not_allowed_reason"] and
+                                     (d["matches_preference"] or ASKS_VEG.search(message))]
             except json.JSONDecodeError:
                 args, out = {}, {"error": "arguments were not valid JSON"}
             cart_touched |= name in ("add_to_cart", "view_cart") and "error" not in out
