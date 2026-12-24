@@ -87,7 +87,6 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
   <nav>
     <button id="navHome" class="on">🏠 Home</button>
     <button id="navExplore">🍴 Explore</button>
-    <button id="navOrders">🕘 Orders</button>
   </nav>
   <div id="me" hidden><img alt=""><b></b></div>
   <button id="logout" hidden>↪ Log out</button>
@@ -274,13 +273,6 @@ function view(chat) {   // the welcome screen, or the conversation
 }
 $("#navHome").onclick = () => view(false);
 $("#navExplore").onclick = $("#viewAll").onclick = e => { e.preventDefault(); send("Show me popular restaurants"); };
-$("#navOrders").onclick = async () => {
-  const r = await api("/api/orders");
-  if (r.status === 401) return logout();
-  const orders = await r.json(); view(true);
-  add(el("div", orders.length ? orders.map(o => `Order ${o.order_id}: ${o.status.replaceAll("_", " ")} | ₹${o.total}\n` +
-    o.items.map(i => `  ${i.qty} x ${i.name}`).join("\n")).join("\n\n") : "You have no orders yet.", "msg bot"));
-};
 $("#clear").onclick = async () => { if (!busy && (await api("/api/cart", "DELETE")).ok) { document.querySelectorAll(".confirm").forEach(b => b.remove()); loadCart(); } };
 document.querySelectorAll(".cuisine").forEach(b => b.onclick = () => send(b.dataset.ask));
 $("#phome").onclick = () => setMode(false);
