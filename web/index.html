@@ -30,25 +30,74 @@ form#send{display:flex;gap:8px;margin-top:10px}
 @media(max-width:900px){#login{flex-direction:column}.hero{width:100%;max-width:460px;max-height:none}#auth{padding:28px 20px}}
 #login.page2 .hero,#login.page2 .tabs,#login.page2 .remember,#login.page2 .foot{display:none}
 #back{background:none;color:#e63946;font-weight:700}
+body{background:#fdeef0;color:#1f1433}
+header{background:#cd0a2f;padding:12px 28px;gap:10px;flex-wrap:wrap}.brandname{font-size:22px;font-weight:800}
+nav{display:flex;gap:8px}nav button{background:none;color:#fff;border-radius:24px;font-weight:700;padding:10px 18px}nav button.on{background:#ffd5dc;color:#cd0a2f}
+header #logout{color:#cd0a2f;font-weight:700}
+#app{grid-template-columns:minmax(0,1fr) 330px;max-width:1400px;gap:24px;margin:0 auto;padding:20px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:10px}.intro h1{font-size:clamp(26px,3.4vw,44px);margin:6px 0}
+.intro em{font-style:normal;color:#e0103a;text-decoration:underline;text-decoration-color:#ff8fa3;text-underline-offset:8px}
+.genie{width:min(40%,370px);border-radius:40%;mix-blend-mode:multiply}
+.pills{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px}.pills span{background:#fff;border-radius:24px;padding:10px 16px;font-weight:700;font-size:14px}
+#log{height:52vh;background:#fff;border-radius:20px;padding:16px}
+form#send{background:#fff;border-radius:22px;padding:14px 16px;align-items:center;box-shadow:0 4px 14px #cd0a2f14}
+form#send input{border:0;outline:0;font-size:17px}form#send button{background:#e0103a;border-radius:12px;padding:13px 22px;white-space:nowrap;font-weight:700}
+form#send #mic{background:#ffe1e6;padding:13px 16px}
+#cuisines a{color:#e0103a;font-weight:700;text-decoration:none}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.cards button{background:#fff;color:#1f1433;border-radius:18px;padding:12px;display:grid;gap:8px;box-shadow:0 3px 10px #cd0a2f12}
+.cards img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:12px}
+footer{text-align:center;margin-top:18px}footer small{color:#776d85}
+aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-height:70vh}aside h3{margin:0}.row{align-items:center}
+#clear{background:none;color:#1f1433;font-size:20px;padding:0}
+.empty{text-align:center;padding-top:30px}.empty img{width:75%;mix-blend-mode:multiply;display:block;margin:0 auto 12px}.empty b{font-size:19px}.empty p{color:#776d85}
+.wide{width:100%;background:#e0103a;padding:16px;font-weight:700;border-radius:14px}
+.phead,.deco,.avatar{display:none}
+#login.page2{display:block;min-height:100vh;padding:0 16px 40px;background:radial-gradient(ellipse 34% 22% at 0 12%,#ffd3da 98%,transparent),radial-gradient(ellipse 30% 26% at 100% 16%,#ffdde2 98%,transparent),radial-gradient(ellipse 55% 24% at 0 100%,#ffc9d2 98%,transparent),radial-gradient(ellipse 55% 30% at 100% 100%,#ffcfd7 98%,transparent),#fdeef0}
+#login.page2 .phead{display:flex;justify-content:space-between;align-items:center;background:#cd0a2f;margin:0 -16px 50px;padding:8px 32px}
+.phead img{height:84px}.phead button{background:none;font-size:30px}
+#login.page2 .deco{display:block;position:fixed}.pizza{right:24px;bottom:18px;width:150px}.mood{left:20px;bottom:14px;width:220px}
+#login.page2 #auth{margin:0 auto;width:min(100%,760px);position:relative;z-index:1}
+#login.page2 .avatar{display:block;width:170px;height:170px;border-radius:50%;border:7px solid #fff;margin-top:-70px}
+@media(min-width:700px){#login.page2 .avatar{position:absolute;left:30px;top:45px}#login.page2 #title,#login.page2 #subtitle{margin-left:210px}#login.page2 #subtitle{margin-bottom:24px}}
+.box{display:flex;gap:18px;background:#ffe1e6;border-radius:20px;padding:16px 22px}.box>i{font-style:normal;font-size:30px;color:#e0103a;width:36px;text-align:center}
+.box>div{flex:1;display:grid;gap:8px}.box input[type=radio],.box input[type=checkbox]{width:19px;height:19px;accent-color:#e0103a;vertical-align:middle}
+.choices{display:flex;flex-wrap:wrap;gap:10px 24px}
+#login.page2 #go{background:#e0103a}#login.page2 #back{background:#ffd5dc;color:#1f1433;border-radius:30px;padding:15px}
+@media(max-width:900px){#app{grid-template-columns:1fr}.genie{display:none}.cards{grid-template-columns:repeat(2,1fr)}aside{min-height:0}#login.page2 .deco{display:none}}
+#login.page2 select,#login.page2 input[name=address],#login.page2 input[name=budget]{background:#fff;color:#1f1433}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
-<header><b>Twiggy Genie</b><button id="logout" hidden>Log out</button></header>
+<header>
+  <div class="brandname">🛎️ Twiggy Genie</div>
+  <nav>
+    <button id="navHome" class="on">🏠 Home</button>
+    <button id="navExplore">🍴 Explore</button>
+    <button id="navOrders">🕘 Orders</button>
+  </nav>
+  <button id="logout" hidden>↪ Log out</button>
+</header>
+
 
 <div id="login">
+<div class="phead"><img src="/assets/logo.jpg" alt="Twiggy Genie"><button type="button" id="phome" aria-label="Back to log in">🏠</button></div>
+<img class="deco pizza" src="/assets/pizza.png" alt=""><img class="deco mood" src="/assets/mood.png" alt="Good food, good mood">
 <img class="hero" src="/hero.jpg" alt="Twiggy Genie: order food with any AI assistant">
 <form id="auth">
+  <img class="avatar" src="/assets/avatar.jpg" alt="">
   <h1 id="title">Welcome Back!</h1>
   <p class="sub" id="subtitle">Log in to continue ordering with Genie ✨</p>
   <div class="tabs"><button type="button" id="tabLogin" class="on">Login</button><button type="button" id="tabSignup">Sign Up</button></div>
   <label class="field"><span>✉️</span><input name="email" type="email" placeholder="Email address" required></label>
   <label class="field"><span>🔒</span><input name="password" id="password" type="password" placeholder="Password" minlength="8" required><button type="button" id="eye" aria-label="Show password">👁</button></label>
   <fieldset id="profile" hidden disabled>
-    <input name="address" placeholder="Delivery address" required>
-    <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
-    <select name="diet"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select>
-    <div>Allergens: <span id="allergens"></span></div>
-    <input name="budget" type="number" min="1" value="500" placeholder="Default budget (Rs)">
+    <div class="box"><i>📍</i><div><b>Delivery Address</b><input name="address" placeholder="House, street, area" required>
+      <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></div></div>
+    <div class="box"><i>🌿</i><div><b>Food Preference</b><div class="choices">
+      <label><input type="radio" name="diet" value="veg" checked> Vegetarian</label><label><input type="radio" name="diet" value="nonveg"> Non-Vegetarian</label>
+      <label><input type="radio" name="diet" value="jain"> Jain</label><label><input type="radio" name="diet" value="eggetarian"> Eggetarian</label></div></div></div>
+    <div class="box"><i>⚠️</i><div><b>Allergens</b><div class="choices" id="allergens"></div></div></div>
+    <div class="box"><i>₹</i><div><b>Budget per Order</b><input name="budget" type="number" min="1" value="500"></div></div>
   </fieldset>
   <label class="remember"><input type="checkbox" id="remember" checked> Remember me</label>
   <div class="warn" id="authError"></div>
@@ -59,11 +108,26 @@ form#send{display:flex;gap:8px;margin-top:10px}
 </div>
 
 <main id="app" hidden>
-  <section class="card">
-    <div id="log"></div>
-    <form id="send"><input id="text" placeholder="Something spicy under 300" autocomplete="off" required><button type="button" id="mic" aria-label="Speak your order" hidden>🎤</button><button>Send</button></form>
+  <section>
+    <div id="home">
+      <div class="intro">
+        <div>
+          <h1>Hi there! 👋<br>Order your favourite food<br>with <em>Twiggy Genie</em></h1>
+          <p>Just ask your agent, and we'll get it for you!</p>
+          <div class="pills"><span>⚡ AI Agent Powered</span><span>🛵 Fast Delivery</span><span>✅ Secure &amp; Reliable</span></div>
+        </div>
+        <img class="genie" src="/assets/genie.jpg" alt="Genie, a robot chef">
+      </div>
+    </div>
+    <div id="log" hidden></div>
+    <form id="send"><span>✨</span><input id="text" placeholder="Tell me what you want to eat..." autocomplete="off" required><button type="button" id="mic" aria-label="Speak your order" hidden>🎤</button><button>➤ Send</button></form>
+    <div id="cuisines">
+      <div class="row"><h3>🍴 Popular Cuisines</h3><a href="#" id="viewAll">View all →</a></div>
+      <div class="cards"><button type="button" class="cuisine" data-ask="Show me Biryani dishes"><img src="/assets/biryani.jpg" alt=""><b>Biryani</b></button><button type="button" class="cuisine" data-ask="Show me South Indian dishes"><img src="/assets/south.jpg" alt=""><b>South Indian</b></button><button type="button" class="cuisine" data-ask="Show me Chinese dishes"><img src="/assets/chinese.jpg" alt=""><b>Chinese</b></button><button type="button" class="cuisine" data-ask="Show me Desserts dishes"><img src="/assets/dessert.jpg" alt=""><b>Desserts</b></button></div>
+    </div>
+    <footer>✨ <b>Powered by Twiggy Genie Agents</b><br><small>Smart. Personal. Always here for you.</small></footer>
   </section>
-  <aside class="card"><b>Your cart</b><div id="cart">Empty</div></aside>
+  <aside><div class="row"><h3>🛒 Your cart</h3><button type="button" id="clear" aria-label="Empty the cart">🗑</button></div><div id="cart"></div></aside>
 </main>
 
 <script>
@@ -73,7 +137,7 @@ let signup = false, busy = false, token = sessionStorage.getItem("token") || loc
 
 for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) {
   const l = el("label"), c = document.createElement("input");
-  c.type = "checkbox"; c.value = a; l.append(c, " " + a.replace("_", " ")); $("#allergens").append(l);
+  c.type = "checkbox"; c.value = a; l.append(c, " " + a.replace("_", " ").replace(/\b\w/g, m => m.toUpperCase())); $("#allergens").append(l);
 }
 function show() {
   $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
@@ -103,9 +167,9 @@ $("#eye").onclick = () => { const p = $("#password"); p.type = p.type === "passw
 $("#auth").onsubmit = async e => {
   e.preventDefault(); $("#authError").textContent = "";
   if (signup && $("#profile").hidden) {
-    step(true); $("#title").textContent = "Your food profile";
-    $("#subtitle").textContent = "So Genie never orders something you can't eat";
-    return $("#go").textContent = "Finish →";
+    step(true); $("#title").textContent = "Your Food Profile";
+    $("#subtitle").textContent = "So Genie never orders something you can't eat ✨";
+    return $("#go").textContent = "✔ Save Profile →";
   }
   const body = Object.fromEntries(new FormData(e.target));
   if (signup) {
@@ -117,22 +181,45 @@ $("#auth").onsubmit = async e => {
   if (!r.ok) return $("#authError").textContent = data.error;
   token = data.token; ($("#remember").checked ? localStorage : sessionStorage).setItem("token", token); e.target.reset(); setMode(false); show();
 };
-function logout() { listening?.abort(); window.speechSynthesis?.cancel(); sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
+function logout() { view(false); listening?.abort(); window.speechSynthesis?.cancel(); sessionStorage.removeItem("token"); localStorage.removeItem("token"); token = null; $("#log").replaceChildren(); renderCart(null); show(); }
 $("#logout").onclick = logout;
 
 function renderCart(c) {
   const box = $("#cart"); box.replaceChildren();
-  if (!c || !c.items || !c.items.length) return box.textContent = "Empty";
+  $("#clear").hidden = !c?.items?.length;
+  if (!c?.items?.length) {
+    const img = document.createElement("img"); img.src = "/assets/emptycart.jpg"; img.alt = "";
+    const go = el("button", "🍴 Start Ordering", "wide"); go.onclick = () => $("#text").focus();
+    const empty = el("div", "", "empty"); empty.append(img, el("b", "Your cart is empty"), el("p", "Add some delicious food!"), go);
+    return box.append(empty);
+  }
   box.append(el("p", c.restaurant));
-  for (const i of c.items) { const r = el("div", "", "row"); r.append(el("span", `${i.qty} x ${i.name}`), el("span", `Rs ${i.qty * i.price}`)); box.append(r); }
-  const t = el("div", "", "row"); t.append(el("b", "Total"), el("b", `Rs ${c.total}`)); box.append(t, el("div", `ETA about ${c.eta_minutes} min`));
+  for (const i of c.items) { const r = el("div", "", "row"); r.append(el("span", `${i.qty} x ${i.name}`), el("span", `₹${i.qty * i.price}`)); box.append(r); }
+  const tot = el("div", "", "row"); tot.append(el("b", "Total"), el("b", `₹${c.total}`)); box.append(tot, el("div", `ETA about ${c.eta_minutes} min`));
   for (const w of c.warnings) box.append(el("div", w, "warn"));
 }
+const api = (path, method) => fetch(path, {method, headers: {Authorization: "Bearer " + token}});
 async function loadCart() {
-  const r = await fetch("/api/cart", {headers: {Authorization: "Bearer " + token}});
+  const r = await api("/api/cart");
   if (r.status === 401) return logout();
   if (r.ok) renderCart(await r.json());
 }
+function view(chat) {   // the welcome screen, or the conversation
+  $("#home").hidden = $("#cuisines").hidden = chat; $("#log").hidden = !chat;
+  $("#navHome").classList.toggle("on", !chat);
+}
+$("#navHome").onclick = () => view(false);
+$("#navExplore").onclick = $("#viewAll").onclick = e => { e.preventDefault(); send("Show me popular restaurants"); };
+$("#navOrders").onclick = async () => {
+  const r = await api("/api/orders");
+  if (r.status === 401) return logout();
+  const orders = await r.json(); view(true);
+  add(el("div", orders.length ? orders.map(o => `Order ${o.order_id}: ${o.status.replaceAll("_", " ")} | ₹${o.total}\n` +
+    o.items.map(i => `  ${i.qty} x ${i.name}`).join("\n")).join("\n\n") : "You have no orders yet.", "msg bot"));
+};
+$("#clear").onclick = async () => { if (!busy && (await api("/api/cart", "DELETE")).ok) { document.querySelectorAll(".confirm").forEach(b => b.remove()); loadCart(); } };
+document.querySelectorAll(".cuisine").forEach(b => b.onclick = () => send(b.dataset.ask));
+$("#phome").onclick = () => setMode(false);
 function add(node) { $("#log").append(node); $("#log").scrollTop = $("#log").scrollHeight; return node; }
 
 // voice: speech in (mic button) and speech out (replies to spoken messages are read aloud)
@@ -161,7 +248,8 @@ if (Recognition) {
 async function send(message, spoken) {
   if (busy) return;
   window.speechSynthesis?.cancel();
-  busy = true; $("#send button").disabled = true;
+  view(true);
+  busy = true; $("#send button:last-child").disabled = true;
   document.querySelectorAll(".confirm").forEach(b => b.remove());
   add(el("div", message, "msg me"));
   const wait = add(el("div", "Thinking…", "msg bot"));
@@ -190,7 +278,7 @@ async function send(message, spoken) {
     }
     if (preview) { const b = add(el("button", "Yes, place the order", "confirm")); b.onclick = () => send("yes", spoken); }
   } catch { add(el("div", "Connection problem. Please try again.", "msg bot")); }
-  finally { wait.remove(); busy = false; $("#send button").disabled = false; }
+  finally { wait.remove(); busy = false; $("#send button:last-child").disabled = false; }
 }
 $("#send").onsubmit = e => { e.preventDefault(); if (busy) return; const m = $("#text").value.trim(); if (m) { $("#text").value = ""; send(m); } };
 show();

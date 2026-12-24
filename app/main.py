@@ -5,6 +5,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
 from . import agent, auth, services
 from .guardrails import Refused
 from .mcp_server import mcp, mcp_app
@@ -51,9 +52,17 @@ async def cart(request: Request):
     if uid is None:
         return JSONResponse({"error": "not logged in"}, 401)
     try:
+        if request.method == "DELETE":
+            return JSONResponse(services.clear_cart(uid))
         return JSONResponse(services.view_cart(uid))
     except Refused as e:
         return JSONResponse({"error": str(e)}, 409)
+
+async def orders(request: Request):
+    uid = auth.user_for_token(request.headers.get("authorization", "").removeprefix("Bearer "))
+    if uid is None:
+        return JSONResponse({"error": "not logged in"}, 401)
+    return JSONResponse(services.list_orders(uid))
 
 async def chat(request: Request):
     token = request.headers.get("authorization", "").removeprefix("Bearer ")
@@ -84,7 +93,9 @@ app = Starlette(lifespan=lifespan, routes=[
     Route("/api/signup", endpoint(signup), methods=["POST"]),
     Route("/", home),
     Route("/hero.jpg", hero),
-    Route("/api/cart", cart),
+    Route("/api/cart", cart, methods=["GET", "DELETE"]),
+    Route("/api/orders", orders),
+    Mount("/assets", StaticFiles(directory=PAGE.parent / "assets")),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/login", endpoint(login), methods=["POST"]),
     Mount("/", mcp_app),          # serves /mcp

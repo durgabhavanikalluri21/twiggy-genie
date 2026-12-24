@@ -166,3 +166,13 @@ def cancel_order(uid, order_id):
             raise Refused(f"Too late to cancel: order is {o['status']}")
         con.execute("UPDATE orders SET cancelled=1 WHERE id=?", (order_id,))
     return {**o, "status": "CANCELLED"}
+
+def list_orders(uid):
+    with db.connect() as con:
+        rows = con.execute("SELECT id FROM orders WHERE user_id=? ORDER BY created DESC LIMIT 10", (uid,)).fetchall()
+        return [_order(con, uid, r["id"]) for r in rows]
+
+def clear_cart(uid):
+    with db.connect() as con:
+        con.execute("DELETE FROM cart_items WHERE user_id=?", (uid,))
+        return _cart(con, _user(con, uid))

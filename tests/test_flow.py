@@ -62,3 +62,7 @@ def test_web_signup_login_and_cart():
     token = c.post("/api/login", json=body).json()["token"]
     assert c.get("/api/cart", headers={"Authorization": f"Bearer {token}"}).json()["items"] == []
     assert c.get("/api/cart").status_code == 401
+    auth_header = {"Authorization": f"Bearer {token}"}
+    assert c.get("/api/orders", headers=auth_header).json() == []
+    assert c.delete("/api/cart", headers=auth_header).json()["items"] == []
+    assert c.get("/assets/genie.jpg").status_code == 200
