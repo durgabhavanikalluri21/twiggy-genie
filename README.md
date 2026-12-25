@@ -16,8 +16,9 @@ tool results, and the page shows them with an order card and tap buttons.
 ## Profile personalisation
 
 Dashboard and agent follow the profile. Vegetarian, Jain and Eggetarian are enforced safety rules.
-Non-Vegetarian is a display preference: non-veg and egg dishes are shown, and vegetarian dishes
-appear only when asked for ("veg biryani"). The dataset has no non-veg desserts.
+Non-Vegetarian is a display preference in the web app only: the dashboard and Genie show non-veg and
+egg dishes, and vegetarian dishes when asked for ("veg biryani"). Other MCP clients get every dish
+the user may eat. The dataset has no non-veg desserts.
 
 ## Get a test token
 

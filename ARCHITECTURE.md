@@ -37,6 +37,12 @@ and the order step does not depend on model output.
 **Order status** is computed from the time since the order: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY,
 DELIVERED. Cancel works only in the first two.
 
+**Replies.** The model answers with JSON: a message, dish ids and quick replies. Cards are built only from
+tool results, so the page never shows a price or dish the model made up.
+
+**Preference is not a safety rule.** Diet and allergens are enforced below MCP. Showing non-vegetarians
+non-veg dishes is a web app choice (`hide_veg`, set by the agent in code), so other clients see everything allowed.
+
 ## With more time
 
 Postgres for persistence, live order tracking pushed to the chat, preference memory, token-by-token replies.

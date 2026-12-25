@@ -45,6 +45,7 @@ class Match(BaseModel):
     spice_level: int
     eta_minutes: int
     rating: float
+    veg_type: str
 class Restaurant(BaseModel):
     restaurant_id: str
     name: str
@@ -80,10 +81,10 @@ def run(fn, *args):
 @mcp.tool()
 def search_restaurants(cuisine: str | None = None, veg_only: bool = False, max_price: int | None = None,
                        min_rating: float | None = None, max_eta_minutes: int | None = None,
-                       min_spice: int | None = None) -> list[Restaurant]:
+                       min_spice: int | None = None, hide_veg: bool = False) -> list[Restaurant]:
     """Open restaurants in the user's city with dishes safe for their diet and allergens. max_price is per dish and defaults to the user's budget.
-    Non-vegetarian users get non-veg and egg dishes; set veg_only when they ask for vegetarian food."""
-    return run(services.search_restaurants, cuisine, veg_only, max_price, min_rating, max_eta_minutes, min_spice)
+    Set hide_veg only if the user wants non-veg and egg dishes and no vegetarian ones."""
+    return run(services.search_restaurants, cuisine, veg_only, max_price, min_rating, max_eta_minutes, min_spice, 10, hide_veg)
 
 @mcp.tool()
 def get_menu(restaurant_id: str) -> Menu:

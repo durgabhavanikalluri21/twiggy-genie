@@ -171,6 +171,8 @@ async def _turn(mcp, s, message):
                 wants_veg = s["diet"] != "nonveg" or bool(ASKS_VEG.search(message))
                 if not wants_veg:
                     args.pop("veg_only", None)      # the profile decides, not the model
+                if name == "search_restaurants":    # Genie shows non-veg users no veg dishes unless asked
+                    args["hide_veg"] = not wants_veg
                 out = _result(await mcp.call_tool(name, args)) if name in allowed else {"error": "not allowed"}
                 if name == "get_menu" and "error" not in out:      # the model sees only matching dishes
                     out["dishes"] = [d for d in out["dishes"] if not d["not_allowed_reason"] and

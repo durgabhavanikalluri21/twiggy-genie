@@ -83,13 +83,16 @@ def test_shown_food_matches_diet():
         uid = auth.user_for_token(auth.issue_token(auth.create_user(diet, [], "Bengaluru", 500)))
         mine = services.for_you(uid)
         shown = [m["dish_id"] for m in mine["dishes"]]
-        shown += [m["dish_id"] for r in services.search_restaurants(uid, limit=100) for m in r["matching_dishes"]]
+        shown += [m["dish_id"] for r in services.search_restaurants(uid, limit=100, hide_veg=True) for m in r["matching_dishes"]]
         kinds = {}
         for r in services.search_restaurants(uid, limit=100):
             for d in services.get_menu(uid, r["restaurant_id"])["dishes"]:
                 kinds[d["dish_id"]] = d["veg_type"]
         assert shown and {kinds[i] for i in shown if i in kinds} <= allowed
     assert services.search_restaurants(uid, veg_only=True)      # a nonveg user can still ask for veg
+    # other MCP clients: a non-vegetarian may eat anything, so veg dishes are found by default
+    found = services.search_restaurants(uid, cuisine="Desserts", limit=100)
+    assert any(m["veg_type"] == "veg" for r in found for m in r["matching_dishes"])
 
 
 def test_old_database_gets_new_columns(tmp_path, monkeypatch):

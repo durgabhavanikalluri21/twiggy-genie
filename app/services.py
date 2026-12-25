@@ -26,7 +26,7 @@ def _travel(u, r):
     return math.ceil(12742 * math.asin(math.sqrt(a)) / SPEED_KMPH * 60)
 
 def search_restaurants(uid, cuisine=None, veg_only=False, max_price=None, min_rating=None,
-                       max_eta=None, min_spice=None, limit=10):
+                       max_eta=None, min_spice=None, limit=10, hide_veg=False):
     with db.connect() as con:
         u = _user(con, uid)
         max_price = max_price or u["budget"]     # profile budget, unless the request names a price
@@ -41,7 +41,7 @@ def search_restaurants(uid, cuisine=None, veg_only=False, max_price=None, min_ra
                 d = _dish(row)
                 eta = d["prep_minutes"] + travel
                 if (violation(u, d) or (veg_only and d["veg_type"] != "veg")
-                        or (not veg_only and not matches_preference(u, d))
+                        or (hide_veg and not veg_only and not matches_preference(u, d))
                         or (max_price and d["price"] > max_price) or (min_spice and d["spice_level"] < min_spice)
                         or (max_eta and eta > max_eta)):
                     continue
@@ -187,7 +187,7 @@ def profile(uid):
 
 def for_you(uid):
     """Dashboard data: the profile, and only what matches it."""
-    found = search_restaurants(uid, limit=1000)
+    found = search_restaurants(uid, limit=1000, hide_veg=True)
     dishes = sorted(({**m, "restaurant": r["name"]} for r in found for m in r["matching_dishes"]),
                     key=lambda m: -m["rating"])
     top = list({m["name"]: m for m in reversed(dishes)}.values())[::-1][:6]   # best of each name
