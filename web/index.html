@@ -350,6 +350,22 @@ function render(e, spoken) {
   if (spoken) speak(e.text);
 }
 
+async function offerReplace(message, spoken) {   // one order comes from one restaurant
+  const r = await api("/api/cart");
+  if (!r.ok) return;
+  const cart = await r.json();
+  if (!cart.items.length) return;
+  const box = el("div", "", "quick confirm");
+  box.append(
+    button("🔁 Clear cart and add this", "", async () => {
+      if (busy || !(await api("/api/cart", "DELETE")).ok) return;
+      await loadCart(); send(message, spoken);
+    }),
+    button(`➕ More from ${cart.restaurant}`, "", () => send(`Show me the menu of ${cart.restaurant}`, spoken)));
+  document.querySelectorAll("#log .quick").forEach(b => b.remove());
+  add(box);
+}
+
 async function send(message, spoken) {
   if (busy) return;
   window.speechSynthesis?.cancel();
@@ -362,7 +378,7 @@ async function send(message, spoken) {
     const r = await fetch("/api/chat", {method: "POST", headers: {Authorization: "Bearer " + token}, body: JSON.stringify({message})});
     if (r.status === 401) return logout();
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = "";
+    let buffer = "", clash = false;     // tried to add from a second restaurant
     while (true) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -371,11 +387,12 @@ async function send(message, spoken) {
       for (const part of parts) {
         const e = JSON.parse(part.slice(6));
         if (e.type === "tool") {
+          clash ||= e.name === "add_to_cart" && String(e.result.error).includes("another restaurant");
           const d = el("details");
           d.append(el("summary", "🔧 " + e.name.replaceAll("_", " ") + " " + Object.entries(e.args).map(([k, v]) => `${k.replaceAll("_", " ")}: ${v}`).join(", ")), el("pre", JSON.stringify(e.result, null, 1)));
           add(d); add(wait);
         } else if (e.type === "cart") renderCart(e.cart);
-        else if (e.text) render(e, spoken);
+        else if (e.text) { render(e, spoken); if (clash) await offerReplace(message, spoken); }
       }
     }
   } catch { add(el("div", "Connection problem. Please try again.", "msg bot")); }
