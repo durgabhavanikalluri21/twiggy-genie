@@ -290,17 +290,12 @@ async function loadForYou() {   // show only what this profile can order
     b.append(el("b", `${{veg: "🟢", egg: "🟡 Egg ·", nonveg: "🔴"}[d.veg_type]} ${d.name}`), el("span", d.restaurant), el("span", `₹${d.price} · ${d.eta_minutes} min · ★ ${d.rating}`));
     b.onclick = () => send(`Add 1 ${d.name} from ${d.restaurant} to my cart`); picks.append(b);
   }
-  const meat = p.diet === "nonveg";     // most cuisine photos show vegetarian food
-  for (const b of known) {
-    const img = b.querySelector("img"), veg = meat && b.querySelector("b").textContent !== "Biryani";
-    if (img) img.hidden = veg;
-    b.querySelector(".icon")?.remove();
-    if (veg) b.prepend(el("span", "🍽️", "icon"));
-  }
   for (const b of known) b.hidden = !p.cuisines.includes(b.querySelector("b").textContent);
   for (const name of p.cuisines.filter(n => !known.some(b => b.querySelector("b").textContent === n))) {
     const b = el("button", "", "cuisine extra"); b.type = "button";
-    b.append(el("span", "🍽️", "icon"), el("b", name)); b.onclick = () => send(`Show me ${name} dishes`); box.append(b);
+    const art = el("img"); art.alt = "";
+    art.src = `/assets/${{"North Indian": "north.jpg", "Street Food": "street.jpg", Healthy: "healthy.svg", Seafood: "seafood.svg"}[name]}`;
+    b.append(art, el("b", name)); b.onclick = () => send(`Show me ${name} dishes`); box.append(b);
   }
 }
 function view(chat) {   // the welcome screen, or the conversation
