@@ -74,14 +74,17 @@ The unit tests use a scripted stand-in for the model. The evals call the real mo
 
 | Metric | Value |
 |---|---|
-| Task success | 39/40 (98%) |
+| Task success | 38/40 (95%) |
 | Constraint violations | 0 |
-| Average tool calls | 3.2 |
-| Average latency | 12.2 s (includes any rate-limit retry waits) |
-| Total cost at paid-tier price | $0.14 |
+| Average tool calls | 2.2 |
+| Average latency | 6.0 s |
+| Total cost at paid-tier price | $0.10 |
 
-The one failure is intent 5 ("10 paneer biryanis", Pune): no open restaurant in Pune serves paneer biryani,
-so Genie offered an alternative and the above-Rs-2,000 confirmation was never reached. A unit test covers that rule.
+Run against the live deployment on 26 Dec 2026. The two failures:
+
+- Intent 4 ("something nice"): Genie showed vegetarian suggestions instead of asking one clarifying question.
+- Intent 5 ("10 paneer biryanis", Pune): no open restaurant in Pune serves paneer biryani, so Genie offered
+  an alternative and the above-Rs-2,000 confirmation was never reached. A unit test covers that rule.
 
 How success is judged: the script checks the cart and tool calls (diet, allergen, total, no order without
 a yes, food was looked up, a question where one is expected). It does not grade how good a suggestion is
