@@ -1,4 +1,4 @@
-import hashlib, hmac, os, secrets, time
+import hashlib, hmac, json, os, secrets, time
 from . import db
 
 GENDERS = {"female", "male", "other"}
@@ -9,27 +9,48 @@ ALIASES = {"peanuts": "peanut", "tree nut": "tree_nut", "tree nuts": "tree_nut",
 def _sha(s): return hashlib.sha256(s.encode()).hexdigest()
 def _scrypt(pw, salt): return hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1).hex()
 
-def create_user(diet, allergens, city, budget=500, email=None, password=None, address=None,
-                name=None, gender=None):
-    import json
+def _profile_values(con, diet, allergens, city, gender):
+    """Check and normalise what sign-up and edit profile send."""
     if diet not in DIETS:
         raise ValueError(f"diet must be one of {sorted(DIETS)}")
     allergens = [ALIASES.get(a.strip().lower(), a.strip().lower()) for a in allergens]
     if gender and gender not in GENDERS:
         raise ValueError(f"gender must be one of {sorted(GENDERS)}")
+    # the user's position is the centre of the city's restaurants
+    c = con.execute("SELECT city, AVG(lat) lat, AVG(lng) lng FROM restaurants "
+                    "WHERE lower(city)=lower(?)", (city,)).fetchone()
+    if c["lat"] is None:
+        raise ValueError("Unknown city")
+    return allergens, c
+
+def create_user(diet, allergens, city, budget=500, email=None, password=None, address=None,
+                name=None, gender=None):
     pw = None
     if password:
         salt = os.urandom(16)
         pw = salt.hex() + ":" + _scrypt(password, salt)
     with db.connect() as con:
-        # the user's position is the centre of the city's restaurants
-        c = con.execute("SELECT city, AVG(lat) lat, AVG(lng) lng FROM restaurants "
-                        "WHERE lower(city)=lower(?)", (city,)).fetchone()
-        if c["lat"] is None:
-            raise ValueError("Unknown city")
+        allergens, c = _profile_values(con, diet, allergens, city, gender)
         return con.execute("INSERT INTO users(email,pw,address,city,lat,lng,diet,allergens,budget,name,gender) "
                            "VALUES(?,?,?,?,?,?,?,?,?,?,?)", (email, pw, address, c["city"], c["lat"], c["lng"],
                            diet, json.dumps(allergens), budget, name, gender)).lastrowid
+
+def get_profile(user_id):
+    with db.connect() as con:
+        u = dict(con.execute("SELECT name,gender,address,city,diet,allergens,budget FROM users WHERE id=?",
+                             (user_id,)).fetchone())
+    u["allergens"] = json.loads(u["allergens"])
+    return u
+
+def update_profile(user_id, diet, allergens, city, budget, address, name, gender):
+    with db.connect() as con:
+        allergens, c = _profile_values(con, diet, allergens, city, gender)
+        con.execute("UPDATE users SET address=?,city=?,lat=?,lng=?,diet=?,allergens=?,budget=?,name=?,gender=? "
+                    "WHERE id=?", (address, c["city"], c["lat"], c["lng"], diet, json.dumps(allergens),
+                                   budget, name, gender, user_id))
+        # the old cart and previews may break the new rules
+        con.execute("DELETE FROM cart_items WHERE user_id=?", (user_id,))
+        con.execute("DELETE FROM previews WHERE user_id=?", (user_id,))
 
 def issue_token(user_id, days=7):
     token = secrets.token_urlsafe(32)

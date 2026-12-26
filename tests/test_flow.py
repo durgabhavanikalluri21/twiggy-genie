@@ -104,3 +104,22 @@ def test_old_database_gets_new_columns(tmp_path, monkeypatch):
     db.init(); db.init()
     with db.connect() as con:
         assert {"name", "gender"} <= {r["name"] for r in con.execute("PRAGMA table_info(users)")}
+
+
+def test_edit_profile():
+    from starlette.testclient import TestClient
+    from app import auth, services
+    from app.main import app
+    uid = auth.create_user("nonveg", [], "Bengaluru", 500)
+    token = auth.issue_token(uid)
+    head = {"Authorization": f"Bearer {token}"}
+    dish = services.search_restaurants(uid, hide_veg=True)[0]["matching_dishes"][0]["dish_id"]
+    services.add_to_cart(uid, dish)
+    c = TestClient(app)
+    new = {"diet": "veg", "allergens": ["peanut"], "city": "Pune", "budget": 300, "address": "x",
+           "name": "Ravi", "gender": "male"}
+    assert c.put("/api/profile", json=new, headers=head).json()["diet"] == "veg"
+    assert c.get("/api/profile", headers=head).json()["allergens"] == ["peanut"]
+    assert services.view_cart(uid)["items"] == []          # the non-veg dish is gone
+    assert c.put("/api/profile", json={**new, "diet": "x"}, headers=head).status_code == 400
+    assert c.put("/api/profile", json=new).status_code == 401

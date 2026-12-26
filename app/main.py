@@ -71,6 +71,21 @@ async def for_you(request: Request):
         return JSONResponse({"error": "not logged in"}, 401)
     return JSONResponse(services.for_you(uid))
 
+async def profile(request: Request):
+    token = request.headers.get("authorization", "").removeprefix("Bearer ")
+    uid = auth.user_for_token(token)
+    if uid is None:
+        return JSONResponse({"error": "not logged in"}, 401)
+    if request.method == "PUT":
+        try:
+            b = await request.json()
+            auth.update_profile(uid, b["diet"], list(b.get("allergens", [])), b["city"], int(b.get("budget") or 500),
+                                b["address"], str(b.get("name") or "").strip()[:60] or None, b.get("gender"))
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            return JSONResponse({"error": f"invalid profile: {e}"}, 400)
+        agent.SESSIONS.pop(token, None)     # Genie forgets the chat made under the old profile
+    return JSONResponse(auth.get_profile(uid))
+
 async def chat(request: Request):
     token = request.headers.get("authorization", "").removeprefix("Bearer ")
     if auth.user_for_token(token) is None:
@@ -102,6 +117,7 @@ app = Starlette(lifespan=lifespan, routes=[
     Route("/hero.jpg", hero),
     Route("/api/cart", cart, methods=["GET", "DELETE"]),
     Route("/api/orders", orders),
+    Route("/api/profile", profile, methods=["GET", "PUT"]),
     Route("/api/foryou", for_you),
     Mount("/assets", StaticFiles(directory=PAGE.parent / "assets")),
     Route("/api/chat", chat, methods=["POST"]),

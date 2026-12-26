@@ -79,6 +79,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
 .quick{display:flex;flex-wrap:wrap;gap:8px;padding-left:42px}#log .quick button{background:#ffe1e6;color:#cd0a2f;border-radius:20px}
 #log>*{flex-shrink:0}
 @media(max-width:700px){.foods,.quick{padding-left:0}.order{margin-left:0}}
+header #me{background:none;color:#fff;padding:4px 8px;cursor:pointer}
 [hidden]{display:none!important}
 @media(max-width:700px){#app{grid-template-columns:1fr}#log{height:55vh}}
 </style></head><body>
@@ -88,7 +89,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
     <button id="navHome" class="on">🏠 Home</button>
     <button id="navExplore">🍴 Explore</button>
   </nav>
-  <div id="me" hidden><img alt=""><b></b></div>
+  <button type="button" id="me" title="Edit profile" hidden><img alt=""><b></b><span>✏️</span></button>
   <button id="logout" hidden>↪ Log out</button>
 </header>
 
@@ -165,7 +166,7 @@ function avatarFor(gender) {
 let myAvatar = avatarFor("other");
 $("#face").src = myAvatar;
 document.querySelectorAll("[name=gender]").forEach(r => r.onchange = () => $("#face").src = avatarFor(r.value));
-let signup = false, busy = false, token = sessionStorage.getItem("token") || localStorage.getItem("token");
+let editing = false, signup = false, busy = false, token = sessionStorage.getItem("token") || localStorage.getItem("token");
 
 for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) {
   const l = el("label"), c = document.createElement("input");
@@ -181,6 +182,31 @@ function step(second) {   // sign up: page 1 is email and password, page 2 is th
   $("#profile").hidden = $("#profile").disabled = !second;
   document.querySelectorAll(".field").forEach(f => f.hidden = second);
 }
+// change the profile after log in (for example, someone else is ordering on this account)
+function editView(on) {
+  editing = on; step(on);
+  $("#login").hidden = !on; $("header").hidden = $("#app").hidden = on;
+  document.querySelectorAll(".field input").forEach(i => i.disabled = on);
+  $(".remember").hidden = $(".foot").hidden = $(".tabs").hidden = on;
+  $("#authError").textContent = "";
+}
+async function openProfile() {
+  if (busy) return;
+  const r = await api("/api/profile");
+  if (r.status === 401) return logout();
+  const p = await r.json(), f = $("#auth");
+  editView(true);
+  for (const k of ["name", "address", "city", "budget"]) f.elements[k].value = p[k] ?? "";
+  for (const k of ["diet", "gender"]) f.querySelectorAll(`[name=${k}]`).forEach(x => x.checked = x.value === p[k]);
+  document.querySelectorAll("#allergens input").forEach(c => c.checked = p.allergens.includes(c.value));
+  $("#face").src = avatarFor(p.gender || "other");
+  $("#title").textContent = "Edit Your Profile";
+  $("#subtitle").textContent = "Saving empties the cart and starts a new chat";
+  $("#go").textContent = "✔ Save Changes";
+}
+function closeProfile() { $("#auth").reset(); editView(false); setMode(false); show(); }
+$("#me").onclick = openProfile;
+
 function setMode(isSignup) {
   signup = isSignup; step(false);
   $("#tabLogin").classList.toggle("on", !signup); $("#tabSignup").classList.toggle("on", signup);
@@ -191,13 +217,23 @@ function setMode(isSignup) {
   $("#switch").textContent = signup ? "Log in" : "Create an account";
   $("#authError").textContent = "";
 }
-$("#back").onclick = () => setMode(true);
+$("#back").onclick = () => editing ? closeProfile() : setMode(true);
 $("#tabLogin").onclick = () => setMode(false);
 $("#tabSignup").onclick = () => setMode(true);
 $("#switch").onclick = e => { e.preventDefault(); setMode(!signup); };
 $("#eye").onclick = () => { const p = $("#password"); p.type = p.type === "password" ? "text" : "password"; };
 $("#auth").onsubmit = async e => {
   e.preventDefault(); $("#authError").textContent = "";
+  if (editing) {
+    const p = Object.fromEntries(new FormData(e.target));
+    p.budget = Number(p.budget) || 500;
+    p.allergens = [...document.querySelectorAll("#allergens input:checked")].map(c => c.value);
+    const r = await fetch("/api/profile", {method: "PUT", headers: {Authorization: "Bearer " + token}, body: JSON.stringify(p)});
+    if (r.status === 401) { closeProfile(); return logout(); }
+    if (!r.ok) return $("#authError").textContent = (await r.json()).error;
+    view(false); $("#log").replaceChildren(); renderCart(null);
+    return closeProfile();
+  }
   if (signup && $("#profile").hidden) {
     step(true); $("#title").textContent = "Your Food Profile";
     $("#subtitle").textContent = "So Genie never orders something you can't eat ✨";
@@ -289,7 +325,7 @@ $("#navExplore").onclick = $("#viewAll").onclick = e => {
 };
 $("#clear").onclick = async () => { if (!busy && (await api("/api/cart", "DELETE")).ok) { document.querySelectorAll(".confirm").forEach(b => b.remove()); loadCart(); } };
 document.querySelectorAll(".cuisine").forEach(b => b.onclick = () => send(b.dataset.ask));
-$("#phome").onclick = () => setMode(false);
+$("#phome").onclick = () => editing ? closeProfile() : setMode(false);
 function add(node) { $("#log").append(node); $("#log").scrollTop = $("#log").scrollHeight; return node; }
 
 // voice: speech in (mic button) and speech out (replies to spoken messages are read aloud)
