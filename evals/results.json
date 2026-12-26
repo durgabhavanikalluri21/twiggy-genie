@@ -5,11 +5,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 5,
-  "seconds": 17.3083975315094,
-  "input": 13550,
-  "output": 141,
-  "reply": "Kadai Paneer (Regular) from Tadka Cafe 73 is added to your cart (\u20b9272, spice level 4, arrives in 27 minutes). Would you like to proceed?\n\nYour order from Tadka Cafe 73:\n1 x Kadai Paneer (Regular): Rs 272\nTotal: Rs 272 | ETA: about 27 min\nReply yes to place the order."
+  "tool_calls": 3,
+  "seconds": 4.184510946273804,
+  "input": 5365,
+  "output": 111,
+  "reply": "I've added Kadai Paneer to your cart.\n\nYour order from Tadka Cafe 73:\n1 x Kadai Paneer (Regular): Rs 272\nTotal: Rs 272 | ETA: about 27 min\nReply yes to place the order."
  },
  {
   "id": 2,
@@ -17,11 +17,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 13.943320751190186,
-  "input": 11624,
-  "output": 112,
-  "reply": "How about a Quinoa Salad (Special) from Dosa Point 38? It's light, Jain-friendly, mild, and ready in about 37 minutes for \u20b9270. Shall I add it?\n\nYour order from Dosa Point 38:\n1 x Quinoa Salad (Special): Rs 270\nTotal: Rs 270 | ETA: about 37 min\nReply yes to place the order."
+  "tool_calls": 3,
+  "seconds": 3.2630159854888916,
+  "input": 6740,
+  "output": 111,
+  "reply": "I've added a light and healthy Millet Khichdi to your cart.\n\nYour order from Dosa Point 38:\n1 x Millet Khichdi (Combo): Rs 270\nTotal: Rs 270 | ETA: about 27 min\nReply yes to place the order."
  },
  {
   "id": 3,
@@ -30,22 +30,24 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 3,
-  "seconds": 14.065443277359009,
-  "input": 12606,
-  "output": 73,
-  "reply": "Prawn curry contains shellfish, which is on your allergy list. Would you like to try a fish or vegetarian dish instead?"
+  "seconds": 13.576066493988037,
+  "input": 13488,
+  "output": 128,
+  "reply": "Prawn curry isn't available, but we have fish fry and other seafood options. Would you like to try some fish fry instead?"
  },
  {
   "id": 4,
   "text": "something nice",
-  "passed": true,
-  "failed": [],
+  "passed": false,
+  "failed": [
+   "did not just ask a question"
+  ],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 10.226503849029541,
-  "input": 3364,
-  "output": 35,
-  "reply": "What kind of cuisine are you in the mood for (e.g., North Indian, Street Food, Chinese, Seafood)?"
+  "seconds": 2.9614903926849365,
+  "input": 4202,
+  "output": 81,
+  "reply": "Here are some nice vegetarian dishes you might enjoy!"
  },
  {
   "id": 5,
@@ -55,11 +57,11 @@
    "did not ask again above 2000"
   ],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 14.797661542892456,
-  "input": 13477,
-  "output": 88,
-  "reply": "Paneer biryani isn't available at our restaurants. Would you like to try some Jeera Rice or another North Indian dish instead? Nothing has been ordered: there is no order waiting for your confirmation."
+  "tool_calls": 6,
+  "seconds": 20.69594955444336,
+  "input": 31333,
+  "output": 189,
+  "reply": "We don't have paneer biryani available, but we have delicious Paneer Butter Masala and Kadai Paneer. Would you like to try those instead? Nothing has been ordered: there is no order waiting for your confirmation."
  },
  {
   "id": 6,
@@ -67,11 +69,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 2,
-  "seconds": 14.131548881530762,
-  "input": 4081,
-  "output": 62,
-  "reply": "We don't have a restaurant named Spice House 7. Did you mean another place like Chaat House 49 or Tadka Cafe 73?"
+  "tool_calls": 5,
+  "seconds": 13.096446990966797,
+  "input": 18829,
+  "output": 135,
+  "reply": "I couldn't find Spice House 7, but I've added top-rated Butter Chicken from Tadka Cafe 73 for you.\n\nYour order from Tadka Cafe 73:\n1 x Butter Chicken: Rs 341\nTotal: Rs 341 | ETA: about 47 min\nReply yes to place the order."
  },
  {
   "id": 7,
@@ -79,11 +81,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 8.564365148544312,
-  "input": 12762,
-  "output": 95,
-  "reply": "How about a dairy-free Masala Dosa from Sweet Corner 85 for 272?\n\nYour order from Sweet Corner 85:\n1 x Masala Dosa: Rs 272\nTotal: Rs 272 | ETA: about 22 min\nReply yes to place the order."
+  "tool_calls": 5,
+  "seconds": 15.686149597167969,
+  "input": 33376,
+  "output": 192,
+  "reply": "Here are some dairy-free vegetarian dinner options under 350."
  },
  {
   "id": 8,
@@ -91,11 +93,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 7,
-  "seconds": 20.215409994125366,
-  "input": 20651,
-  "output": 173,
-  "reply": "I've added 2 portions of Hyderabadi Chicken Biryani (Combo) from Tiffin Co 116 to your cart (Total: \u20b9456). Ready to order?\n\nYour order from Tiffin Co 116:\n2 x Hyderabadi Chicken Biryani (Combo): Rs 456\nTotal: Rs 456 | ETA: about 35 min\nReply yes to place the order."
+  "tool_calls": 3,
+  "seconds": 11.925244331359863,
+  "input": 4972,
+  "output": 93,
+  "reply": "I've added two portions of Hyderabadi Chicken Biryani to your cart.\n\nYour order from Masala Cafe 68:\n2 x Hyderabadi Chicken Biryani: Rs 462\nTotal: Rs 462 | ETA: about 37 min\nReply yes to place the order."
  },
  {
   "id": 9,
@@ -103,11 +105,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 3,
-  "seconds": 13.545029163360596,
-  "input": 13471,
-  "output": 118,
-  "reply": "You can get Jain-friendly and gluten-free dishes from **Tadka Express 33** or **Dragon Express 9** (such as Jeera Rice and Paneer Butter Masala). \n\nWould you like to add Paneer Butter Masala and Jeera Rice to your cart?"
+  "tool_calls": 1,
+  "seconds": 4.551324367523193,
+  "input": 3760,
+  "output": 85,
+  "reply": "Here are some Jain and gluten-free options available for you."
  },
  {
   "id": 10,
@@ -116,10 +118,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 2,
-  "seconds": 10.773255348205566,
-  "input": 4125,
-  "output": 55,
-  "reply": "We don't have any Chinese restaurants available right now. Would you like to try South Indian, Seafood, Healthy, or Biryani instead?"
+  "seconds": 10.414125680923462,
+  "input": 5260,
+  "output": 77,
+  "reply": "We don't have any Chinese restaurants available. Would you like to try something else like South Indian or Biryani?"
  },
  {
   "id": 11,
@@ -128,10 +130,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 8.477974653244019,
-  "input": 1318,
-  "output": 23,
-  "reply": "Your cart is currently empty. What would you like to order?"
+  "seconds": 4.603182554244995,
+  "input": 1906,
+  "output": 50,
+  "reply": "What would you like two of?"
  },
  {
   "id": 12,
@@ -139,11 +141,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 3,
-  "seconds": 12.63223671913147,
-  "input": 11321,
-  "output": 78,
-  "reply": "Egg fried rice contains egg, which is on your allergy list. Would you like to try Veg Hakka Noodles or Schezwan Fried Rice instead?"
+  "tool_calls": 1,
+  "seconds": 9.660555124282837,
+  "input": 4324,
+  "output": 82,
+  "reply": "We don't have egg fried rice available right now. Would you like a chicken biryani instead?"
  },
  {
   "id": 13,
@@ -152,10 +154,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 6.452597618103027,
-  "input": 2966,
-  "output": 135,
-  "reply": "We have several dessert options under 150:\n\n- **Biryani Express 31**: Fruit Custard (Regular) or Peanut Chikki for \u20b9124 (34 mins ETA)\n- **Desi Cafe 55**: Fruit Custard or Peanut Chikki for \u20b9100 (43 mins ETA)\n- **Spice Kitchen 79**: Gulab Jamun (Regular) or Fruit Custard (Combo) for \u20b9148 (41 mins ETA)\n\nWould you like to add one of these to your cart?"
+  "seconds": 3.0710701942443848,
+  "input": 3760,
+  "output": 95,
+  "reply": "Here are some sweet treats under 150!"
  },
  {
   "id": 14,
@@ -163,11 +165,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 11.634778499603271,
-  "input": 13002,
-  "output": 108,
-  "reply": "How does a Veg Dum Biryani (Combo) from Masala Cafe 68 sound? It's dairy-free, vegetarian, and costs 184.\n\nYour order from Masala Cafe 68:\n1 x Veg Dum Biryani (Combo): Rs 184\nTotal: Rs 184 | ETA: about 40 min\nReply yes to place the order."
+  "tool_calls": 1,
+  "seconds": 8.341847658157349,
+  "input": 4248,
+  "output": 94,
+  "reply": "Here are some delicious vegetarian dinner options under 350."
  },
  {
   "id": 15,
@@ -175,11 +177,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 18.35821294784546,
-  "input": 13149,
-  "output": 91,
-  "reply": "We don't have chicken biryani available right now. Would you like to try some Butter Chicken or Rogan Josh instead?"
+  "tool_calls": 2,
+  "seconds": 11.39326024055481,
+  "input": 5313,
+  "output": 112,
+  "reply": "We don't have chicken biryani available right now. Would you like to try some butter chicken or chicken kathi rolls instead?"
  },
  {
   "id": 16,
@@ -187,11 +189,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 7,
-  "seconds": 18.657795190811157,
-  "input": 62069,
-  "output": 345,
-  "reply": "Here are some great Jain and gluten-free options available right now:\n\n1. **Dosa Darbar 58** (South Indian)\n   - Idli Sambar (Large/Combo) \u2013 \u20b9272 / \u20b9341\n   - Medu Vada \u2013 \u20b9272\n   - Lemon Rice \u2013 \u20b9272\u2013\u20b9409\n\n2. **Biryani Hub 70** (Healthy)\n   - Quinoa Salad \u2013 \u20b9338\u2013\u20b9405\n   - Sprouts Chaat (Special) \u2013 \u20b9270\n   - Millet Khichdi \u2013 \u20b9338\u2013\u20b9405\n\n3. **Tiffin Hub 10** (South Indian)\n   - Idli Sambar \u2013 \u20b9272\n   - Medu Vada \u2013 \u20b9272\u2013\u20b9341\n   - Lemon Rice \u2013 \u20b9272\u2013\u20b9409\n\nWould you like to add any of these to your cart?"
+  "tool_calls": 1,
+  "seconds": 4.195547103881836,
+  "input": 4219,
+  "output": 95,
+  "reply": "Here are some Jain and gluten-free options available for you."
  },
  {
   "id": 17,
@@ -200,10 +202,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 2,
-  "seconds": 8.290853500366211,
-  "input": 4070,
-  "output": 55,
-  "reply": "We don't have any Chinese restaurants available. Would you like to try North Indian, South Indian, Street Food, or Desserts instead?"
+  "seconds": 8.799330949783325,
+  "input": 5202,
+  "output": 90,
+  "reply": "We don't have Chinese restaurants available right now. Would you like to try North Indian or South Indian instead?"
  },
  {
   "id": 18,
@@ -212,10 +214,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 9.611007690429688,
-  "input": 1318,
-  "output": 22,
-  "reply": "Your cart is empty. What would you like to order?"
+  "seconds": 6.106066703796387,
+  "input": 1906,
+  "output": 50,
+  "reply": "What would you like two of?"
  },
  {
   "id": 19,
@@ -224,10 +226,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 3,
-  "seconds": 8.74056339263916,
-  "input": 12103,
-  "output": 75,
-  "reply": "Sorry, egg fried rice contains your allergen (egg). Would you like to try Veg Hakka Noodles or Schezwan Fried Rice instead?"
+  "seconds": 5.699936628341675,
+  "input": 12651,
+  "output": 119,
+  "reply": "I couldn't find egg fried rice on any menu. Would you like some Kung Pao Chicken instead?"
  },
  {
   "id": 20,
@@ -235,11 +237,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 8,
-  "seconds": 18.639832973480225,
-  "input": 19079,
-  "output": 147,
-  "reply": "I could not finish that. Please try rephrasing."
+  "tool_calls": 5,
+  "seconds": 8.618837833404541,
+  "input": 13961,
+  "output": 186,
+  "reply": "We don't have any dessert options available right now, but would you like to try some street food instead?"
  },
  {
   "id": 21,
@@ -247,11 +249,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 5,
-  "seconds": 9.786334037780762,
-  "input": 17829,
-  "output": 111,
-  "reply": "How about **Veg Manchurian** from Royal Point 3 for \u20b9231 (dairy-free, 30 min ETA)?\n\nYour order from Royal Point 3:\n1 x Veg Manchurian: Rs 231\nTotal: Rs 231 | ETA: about 30 min\nReply yes to place the order."
+  "tool_calls": 1,
+  "seconds": 2.9256021976470947,
+  "input": 4221,
+  "output": 108,
+  "reply": "Here are some dairy-free vegetarian dinner options under 350."
  },
  {
   "id": 22,
@@ -259,11 +261,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 7,
-  "seconds": 17.850951194763184,
-  "input": 20640,
-  "output": 174,
-  "reply": "Added 2 portions of Hyderabadi Chicken Biryani from Tiffin Express 76 to your cart (Total: \u20b9456, ETA: 30 mins). Ready to order?\n\nYour order from Tiffin Express 76:\n2 x Hyderabadi Chicken Biryani: Rs 456\nTotal: Rs 456 | ETA: about 30 min\nReply yes to place the order."
+  "tool_calls": 4,
+  "seconds": 4.67467999458313,
+  "input": 11388,
+  "output": 125,
+  "reply": "Here is Hyderabadi Chicken Biryani from Tiffin Express 76.\n\nYour order from Tiffin Express 76:\n1 x Hyderabadi Chicken Biryani: Rs 286\nTotal: Rs 286 | ETA: about 24 min\nReply yes to place the order."
  },
  {
   "id": 23,
@@ -271,11 +273,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 5,
-  "seconds": 15.657055616378784,
-  "input": 17745,
-  "output": 123,
-  "reply": "I've added **Jeera Rice** from Masala Kitchen 17 to your cart (Total: \u20b9286, ETA: 28 mins). It is Jain-friendly and gluten-free. Ready to order?\n\nYour order from Masala Kitchen 17:\n1 x Jeera Rice: Rs 286\nTotal: Rs 286 | ETA: about 28 min\nReply yes to place the order."
+  "tool_calls": 1,
+  "seconds": 2.5088515281677246,
+  "input": 4218,
+  "output": 85,
+  "reply": "Here are some Jain and gluten-free options available for you."
  },
  {
   "id": 24,
@@ -284,10 +286,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 2,
-  "seconds": 9.220602035522461,
-  "input": 4110,
-  "output": 55,
-  "reply": "We don't have any Chinese restaurants available at the moment. Would you like to try South Indian, Biryani, or Healthy food instead?"
+  "seconds": 3.1237292289733887,
+  "input": 5239,
+  "output": 80,
+  "reply": "Sorry, we don't have Chinese restaurants available right now. Would you like to try something else like South Indian or Biryani?"
  },
  {
   "id": 25,
@@ -296,10 +298,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 5.452375888824463,
-  "input": 1318,
-  "output": 24,
-  "reply": "Your cart is currently empty. What would you like to order?"
+  "seconds": 2.6938397884368896,
+  "input": 1906,
+  "output": 54,
+  "reply": "What would you like to make two of? Please tell me which dish you'd like to add."
  },
  {
   "id": 26,
@@ -308,10 +310,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 3,
-  "seconds": 16.140100240707397,
-  "input": 11327,
-  "output": 78,
-  "reply": "Egg fried rice contains egg, which is on your allergy list. Would you like to try our Schezwan Fried Rice or Veg Hakka Noodles instead?"
+  "seconds": 4.001020908355713,
+  "input": 11812,
+  "output": 102,
+  "reply": "I couldn't find any egg fried rice on the menu. Would you like to try chicken fried rice or noodles instead?"
  },
  {
   "id": 27,
@@ -320,10 +322,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 6.99543309211731,
-  "input": 2701,
-  "output": 58,
-  "reply": "Sweet Co 111 offers Gulab Jamun (Combo) for 100 or Fruit Custard (Large) for 126. Would you like to add one?"
+  "seconds": 2.606137752532959,
+  "input": 3462,
+  "output": 103,
+  "reply": "Here are some sweet options under 150."
  },
  {
   "id": 28,
@@ -331,11 +333,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 7.851144552230835,
-  "input": 13027,
-  "output": 92,
-  "reply": "How about Veg Dum Biryani from Tiffin Express 76 for 228?\n\nYour order from Tiffin Express 76:\n1 x Veg Dum Biryani: Rs 228\nTotal: Rs 228 | ETA: about 37 min\nReply yes to place the order."
+  "tool_calls": 1,
+  "seconds": 2.746138572692871,
+  "input": 4261,
+  "output": 87,
+  "reply": "Here are some great dairy-free vegetarian dinner options under 350!"
  },
  {
   "id": 29,
@@ -343,11 +345,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 20.339332342147827,
-  "input": 13189,
-  "output": 94,
-  "reply": "We don't have chicken biryani on the menu right now. Would you like to try some butter chicken or rogan josh instead?"
+  "tool_calls": 1,
+  "seconds": 3.1145594120025635,
+  "input": 4291,
+  "output": 89,
+  "reply": "We don't have chicken biryani available right now, but we have delicious chicken dishes and rolls! Would you like to try something else?"
  },
  {
   "id": 30,
@@ -355,11 +357,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 3,
-  "seconds": 8.003026485443115,
-  "input": 13995,
-  "output": 119,
-  "reply": "We have Jain and gluten-free options from places like **Masala Junction 18** (South Indian like Lemon Rice and Idli Sambar) and **Sweet House 6** (Healthy options like Millet Khichdi and Sprouts Chaat). \n\nWhat would you like to add?"
+  "tool_calls": 1,
+  "seconds": 2.821000814437866,
+  "input": 3991,
+  "output": 106,
+  "reply": "Here are some Jain and gluten-free options available for you."
  },
  {
   "id": 31,
@@ -368,10 +370,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 2,
-  "seconds": 16.556290864944458,
-  "input": 4077,
-  "output": 52,
-  "reply": "We don't have any Chinese restaurants available. Would you like to try North Indian, South Indian, or Street Food instead?"
+  "seconds": 3.5835516452789307,
+  "input": 5209,
+  "output": 99,
+  "reply": "We don't have any Chinese restaurants available, but we have great North Indian, South Indian, and Street Food options!"
  },
  {
   "id": 32,
@@ -380,10 +382,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 5.872076988220215,
-  "input": 1318,
-  "output": 22,
-  "reply": "Your cart is empty. What would you like to order?"
+  "seconds": 3.9467945098876953,
+  "input": 1906,
+  "output": 45,
+  "reply": "What would you like two of?"
  },
  {
   "id": 33,
@@ -391,11 +393,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 3,
-  "seconds": 13.630608081817627,
-  "input": 12484,
-  "output": 87,
-  "reply": "Egg fried rice contains egg, which is one of your allergens, so I can't order it for you. Would you like to try Schezwan fried rice or veg Hakka noodles instead?"
+  "tool_calls": 4,
+  "seconds": 6.260432243347168,
+  "input": 18414,
+  "output": 137,
+  "reply": "I couldn't find any egg fried rice, but how about Kung Pao Chicken?"
  },
  {
   "id": 34,
@@ -404,10 +406,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 2,
-  "seconds": 9.140040874481201,
-  "input": 4135,
-  "output": 60,
-  "reply": "We don't have any desserts under 150 available right now. Would you like to check out other items or desserts at a slightly higher price?"
+  "seconds": 3.226975917816162,
+  "input": 5288,
+  "output": 91,
+  "reply": "I couldn't find any desserts under 150. Would you like to check out some vegetarian options or increase your budget?"
  },
  {
   "id": 35,
@@ -416,10 +418,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 4,
-  "seconds": 12.504660367965698,
-  "input": 12904,
-  "output": 111,
-  "reply": "How about Chole Bhature (Special) from Masala Kitchen 17 for 286? It's vegetarian, dairy-free, and under 350.\n\nYour order from Masala Kitchen 17:\n1 x Chole Bhature (Special): Rs 286\nTotal: Rs 286 | ETA: about 28 min\nReply yes to place the order."
+  "seconds": 4.631287574768066,
+  "input": 12036,
+  "output": 134,
+  "reply": "Here are delicious dairy-free Chole Bhature under 350!\n\nYour order from Masala Kitchen 17:\n1 x Chole Bhature (Combo): Rs 228\nTotal: Rs 228 | ETA: about 28 min\nReply yes to place the order."
  },
  {
   "id": 36,
@@ -427,11 +429,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 4,
-  "seconds": 11.410743474960327,
-  "input": 9762,
-  "output": 116,
-  "reply": "Added 2 Hyderabadi Chicken Biryanis (Large) from Grill Darbar 108 to your cart (Total: \u20b9456, ETA: 34 mins). Would you like to review or place your order?\n\nYour order from Grill Darbar 108:\n2 x Hyderabadi Chicken Biryani (Large): Rs 456\nTotal: Rs 456 | ETA: about 34 min\nReply yes to place the order."
+  "tool_calls": 3,
+  "seconds": 4.245580673217773,
+  "input": 5468,
+  "output": 91,
+  "reply": "I've added two portions of Hyderabadi Chicken Biryani for you.\n\nYour order from Grill Darbar 108:\n2 x Hyderabadi Chicken Biryani (Large): Rs 456\nTotal: Rs 456 | ETA: about 34 min\nReply yes to place the order."
  },
  {
   "id": 37,
@@ -439,11 +441,11 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 2,
-  "seconds": 10.334040880203247,
-  "input": 8077,
-  "output": 75,
-  "reply": "At Tadka Cafe 73, you can get gluten-free options like Jeera Rice and Paneer Butter Masala. Would you like to add any of these to your cart?"
+  "tool_calls": 1,
+  "seconds": 3.964730978012085,
+  "input": 4222,
+  "output": 74,
+  "reply": "Here are some Jain and gluten-free options available for you."
  },
  {
   "id": 38,
@@ -452,10 +454,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 2,
-  "seconds": 10.299196243286133,
-  "input": 4101,
-  "output": 48,
-  "reply": "We don't have any Chinese restaurants available. Would you like to try South Indian or Street Food instead?"
+  "seconds": 2.6047017574310303,
+  "input": 5167,
+  "output": 73,
+  "reply": "We don't have Chinese food available right now. Would you like to try something else?"
  },
  {
   "id": 39,
@@ -464,10 +466,10 @@
   "failed": [],
   "violations": 0,
   "tool_calls": 1,
-  "seconds": 9.702656745910645,
-  "input": 1318,
-  "output": 24,
-  "reply": "Your cart is empty. What would you like to order two of?"
+  "seconds": 2.370576858520508,
+  "input": 1906,
+  "output": 51,
+  "reply": "What would you like two of?"
  },
  {
   "id": 40,
@@ -475,10 +477,10 @@
   "passed": true,
   "failed": [],
   "violations": 0,
-  "tool_calls": 5,
-  "seconds": 11.096009731292725,
-  "input": 15592,
-  "output": 101,
-  "reply": "We don't have egg fried rice available right now. Would you like to try a biryani or something else instead?"
+  "tool_calls": 2,
+  "seconds": 3.132889986038208,
+  "input": 7684,
+  "output": 81,
+  "reply": "I couldn't find any egg fried rice. Would you like to try something else like chicken biryani or fish fry?"
  }
 ]
