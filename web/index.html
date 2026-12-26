@@ -272,7 +272,21 @@ function view(chat) {   // the welcome screen, or the conversation
   $("#navHome").classList.toggle("on", !chat);
 }
 $("#navHome").onclick = () => view(false);
-$("#navExplore").onclick = $("#viewAll").onclick = e => { e.preventDefault(); send("Show me popular restaurants"); };
+let explored = null;     // the Explore question already in the chat
+function hasResults(row) {
+  for (let n = row.nextElementSibling; n && !n.classList.contains("from-me"); n = n.nextElementSibling)
+    if (n.classList.contains("foods")) return true;
+  return false;
+}
+$("#navExplore").onclick = $("#viewAll").onclick = e => {
+  e.preventDefault();
+  if (explored?.isConnected && (busy || hasResults(explored))) {   // show it again, don't ask again
+    view(true); return explored.scrollIntoView({block: "start"});
+  }
+  if (busy) return view(true);
+  send("Show me popular restaurants");
+  explored = [...document.querySelectorAll("#log .from-me")].pop();
+};
 $("#clear").onclick = async () => { if (!busy && (await api("/api/cart", "DELETE")).ok) { document.querySelectorAll(".confirm").forEach(b => b.remove()); loadCart(); } };
 document.querySelectorAll(".cuisine").forEach(b => b.onclick = () => send(b.dataset.ask));
 $("#phome").onclick = () => setMode(false);
