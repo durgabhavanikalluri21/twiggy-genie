@@ -95,6 +95,11 @@ body.chatting section{display:flex;flex-direction:column;gap:10px;min-height:0}
 body.chatting #log{flex:1;height:auto;min-height:0;margin:0}
 body.chatting #send{flex-shrink:0;margin:0}
 body.chatting footer{display:none}
+#cart .item{border:2px solid #ffd5dc;border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:6px}
+#cart .item .row{margin:0}#cart small{color:#776d85}
+.qty{display:flex;align-items:center;gap:12px}.qty button{background:#ffe1e6;color:#cd0a2f;border-radius:10px;padding:6px 14px;font-weight:700}
+.qty .remove{margin-left:auto;background:none}
+#cart .wide{width:100%}
 </style></head><body>
 <header>
   <div class="brandname">🛎️ Twiggy Genie</div>
@@ -264,17 +269,38 @@ function renderCart(c) {
   const box = $("#cart"); box.replaceChildren();
   $("#clear").hidden = !c?.items?.length;
   const count = (c?.items || []).reduce((n, i) => n + i.qty, 0);   // live, even while the page is closed
-  $("#navCart").textContent = count ? `🛒 Cart (${count}) ₹${c.total}` : "🛒 Cart";
+  $("#navCart").textContent = count ? `🛒 Cart (${count})` : "🛒 Cart";
   if (!c?.items?.length) {
     const img = document.createElement("img"); img.src = "/assets/emptycart.jpg"; img.alt = "";
     const go = el("button", "🍴 Start Ordering", "wide"); go.onclick = () => { cartPage(false); $("#text").focus(); };
     const empty = el("div", "", "empty"); empty.append(img, el("b", "Your cart is empty"), el("p", "Add some delicious food!"), go);
     return box.append(empty);
   }
-  box.append(el("p", c.restaurant));
-  for (const i of c.items) { const r = el("div", "", "row"); r.append(el("span", `${i.qty} x ${i.name}`), el("span", `₹${i.qty * i.price}`)); box.append(r); }
-  const tot = el("div", "", "row"); tot.append(el("b", "Total"), el("b", `₹${c.total}`)); box.append(tot, el("div", `ETA about ${c.eta_minutes} min`));
-  for (const w of c.warnings) box.append(el("div", w, "warn"));
+  for (const i of c.items) {   // one box for each dish
+    const card = el("div", "", "item"), top = el("div", "", "row"), acts = el("div", "", "qty");
+    top.append(el("b", i.name), el("b", `₹${i.qty * i.price}`));
+    const btn = (label, qty, name) => { const b = el("button", label); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = () => setQty(i.dish_id, qty); return b; };
+    const minus = btn("−", i.qty - 1, "One less"); minus.disabled = i.qty <= 1;
+    acts.append(minus, el("b", i.qty), btn("+", i.qty + 1, "One more"), btn("Remove", 0, "Remove"));
+    acts.lastChild.className = "remove";
+    card.append(top, el("small", `From ${c.restaurant}`), el("small", `₹${i.price} each`), acts);
+    box.append(card);
+  }
+  const sum = el("div", "", "item"), tot = el("div", "", "row");
+  tot.append(el("b", `Total (${count} ${count === 1 ? "item" : "items"})`), el("b", `₹${c.total}`));
+  sum.append(el("b", "Price details"), tot, el("small", `Delivery in about ${c.eta_minutes} min`));
+  for (const w of c.warnings) sum.append(el("div", w, "warn"));
+  const order = el("button", "Place order", "wide"); order.type = "button";
+  order.onclick = () => { if (!busy) send("Place my order"); };   // Genie shows a preview and waits for yes
+  box.append(sum, order);
+}
+async function setQty(dish_id, quantity) {
+  if (busy) return;
+  const r = await fetch("/api/cart", {method: "POST", headers: {Authorization: "Bearer " + token}, body: JSON.stringify({dish_id, quantity})});
+  if (r.status === 401) return logout();
+  if (!r.ok) return alert((await r.json()).error);
+  document.querySelectorAll(".confirm").forEach(b => b.remove());   // an old preview no longer matches
+  renderCart(await r.json());
 }
 const api = (path, method) => fetch(path, {method, headers: {Authorization: "Bearer " + token}});
 async function loadCart() {

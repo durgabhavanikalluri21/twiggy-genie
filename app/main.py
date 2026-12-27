@@ -58,6 +58,13 @@ async def cart(request: Request):
     try:
         if request.method == "DELETE":
             return JSONResponse(services.clear_cart(uid))
+        if request.method == "POST":        # +, - and Remove on the cart page
+            try:
+                b = await request.json()
+                dish_id, quantity = str(b["dish_id"]), int(b["quantity"])
+            except (ValueError, KeyError, TypeError):
+                return JSONResponse({"error": "send dish_id and quantity"}, 400)
+            return JSONResponse(services.add_to_cart(uid, dish_id, quantity))    # same rules as Genie
         return JSONResponse(services.view_cart(uid))
     except Refused as e:
         return JSONResponse({"error": str(e)}, 409)
@@ -122,7 +129,7 @@ app = Starlette(lifespan=lifespan, routes=[
     Route("/api/signup", endpoint(signup), methods=["POST"]),
     Route("/", home),
     Route("/hero.jpg", hero),
-    Route("/api/cart", cart, methods=["GET", "DELETE"]),
+    Route("/api/cart", cart, methods=["GET", "POST", "DELETE"]),
     Route("/api/orders", orders),
     Route("/api/profile", profile, methods=["GET", "PUT"]),
     Route("/api/foryou", for_you),
