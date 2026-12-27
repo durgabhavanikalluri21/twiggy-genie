@@ -3,8 +3,10 @@ import asyncio, json, os, socket, tempfile, threading, time
 os.environ.setdefault("DB_PATH", os.path.join(tempfile.mkdtemp(), "t.db"))
 import httpx2
 import uvicorn
-from app import agent, auth, db
+from app import agent, auth, db, services
+from app.seed import seed
 from app.main import app
+seed()
 
 def free_port():
     with socket.socket() as s:
@@ -71,6 +73,21 @@ def test_order_needs_yes_and_second_yes_for_high_amount(monkeypatch):
             assert any(e.get("name") == "preview_order" for e in events)
             assert placed(await say(other, "yes"))
         asyncio.run(failure())
+
+        async def no_llm(messages, tools):
+            raise AssertionError("the model must not be needed")
+        monkeypatch.setattr(agent, "llm", no_llm)
+        uid = auth.create_user("veg", [], "Bengaluru", 5000)
+        dish = services.for_you(uid)["dishes"][0]
+        third = auth.issue_token(uid)
+
+        async def place_button():
+            assert "can't place" in (await say(third, "Place my order"))[0]["text"]     # empty cart
+            services.add_to_cart(uid, dish["dish_id"])
+            events = await say(third, "Place my order")
+            assert not placed(events) and any(e.get("preview") for e in events)
+            assert placed(await say(third, "yes"))
+        asyncio.run(place_button())
     finally:
         server.should_exit = True
         thread.join(5)
