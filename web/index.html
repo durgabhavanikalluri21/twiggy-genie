@@ -87,6 +87,14 @@ header #me{background:none;color:#fff;padding:4px 8px;cursor:pointer}
 #app.cartpage{max-width:640px}#app.cartpage section{display:none}#app.cartpage aside{display:block}
 #cartBack{background:#ffd5dc;color:#cd0a2f;border-radius:20px;padding:8px 16px;margin-bottom:14px;font-weight:700}
 @media(max-width:600px){header{flex-wrap:wrap}nav{gap:4px}nav button{padding:8px 10px}}
+/* while chatting, the conversation fills the whole screen and only it scrolls */
+body.chatting:has(#app:not([hidden])){height:100vh;height:100dvh;margin:0;display:flex;flex-direction:column;overflow:hidden}
+body.chatting header{flex-shrink:0}
+body.chatting #app{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:12px;grid-template-rows:minmax(0,1fr)}
+body.chatting section{display:flex;flex-direction:column;gap:10px;min-height:0}
+body.chatting #log{flex:1;height:auto;min-height:0;margin:0}
+body.chatting #send{flex-shrink:0;margin:0}
+body.chatting footer{display:none}
 </style></head><body>
 <header>
   <div class="brandname">🛎️ Twiggy Genie</div>
@@ -307,6 +315,7 @@ function view(chat) {   // the welcome screen, or the conversation
 }
 function cartPage(on) {
   $("#app").classList.toggle("cartpage", on);
+  document.body.classList.toggle("chatting", !on && !$("#log").hidden);
   $("#navCart").classList.toggle("on", on);
   $("#navHome").classList.toggle("on", !on && $("#log").hidden);
 }
