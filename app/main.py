@@ -32,9 +32,12 @@ def eval_token(b):
 def signup(b):
     if not b["email"] or len(b["password"]) < 8:
         raise ValueError("email and a password of 8+ characters are required")
-    uid = auth.create_user(b["diet"], b.get("allergens", []), b["city"], b.get("budget", 500),
+    allergens = b.get("allergens", [])
+    if isinstance(allergens, str):
+        allergens = auth.parse_allergies(allergens)
+    uid = auth.create_user(b["diet"], allergens, b["city"], b.get("budget", 500),
                            b["email"].lower(), b["password"], b["address"],
-                           str(b.get("name") or "").strip()[:60] or None, b.get("gender"))
+                           str(b.get("name") or "").strip()[:60] or None, b.get("gender"), any_city=True)
     return {"token": auth.issue_token(uid)}
 
 def login(b):
@@ -79,9 +82,13 @@ async def profile(request: Request):
     if request.method == "PUT":
         try:
             b = await request.json()
-            auth.update_profile(uid, b["diet"], list(b.get("allergens", [])), b["city"], int(b.get("budget") or 500),
+            allergens = b.get("allergens", [])
+            allergens = auth.parse_allergies(allergens) if isinstance(allergens, str) else list(allergens)
+            auth.update_profile(uid, b["diet"], allergens, b["city"], int(b.get("budget") or 500),
                                 b["address"], str(b.get("name") or "").strip()[:60] or None, b.get("gender"))
-        except (ValueError, KeyError, TypeError, AttributeError) as e:
+        except ValueError as e:
+            return JSONResponse({"error": str(e)}, 400)
+        except (KeyError, TypeError, AttributeError) as e:
             return JSONResponse({"error": f"invalid profile: {e}"}, 400)
         agent.SESSIONS.pop(token, None)     # Genie forgets the chat made under the old profile
     return JSONResponse(auth.get_profile(uid))

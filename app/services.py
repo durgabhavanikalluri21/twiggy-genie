@@ -191,4 +191,7 @@ def for_you(uid):
     dishes = sorted(({**m, "restaurant": r["name"]} for r in found for m in r["matching_dishes"]),
                     key=lambda m: -m["rating"])
     top = list({m["name"]: m for m in reversed(dishes)}.values())[::-1][:6]   # best of each name
-    return {**profile(uid), "cuisines": sorted({r["cuisine"] for r in found}), "dishes": top}
+    me = profile(uid)
+    with db.connect() as con:
+        served = con.execute("SELECT 1 FROM restaurants WHERE city=?", (me["city"],)).fetchone() is not None
+    return {**me, "served": served, "cuisines": sorted({r["cuisine"] for r in found}), "dishes": top}

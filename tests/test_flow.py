@@ -123,3 +123,17 @@ def test_edit_profile():
     assert services.view_cart(uid)["items"] == []          # the non-veg dish is gone
     assert c.put("/api/profile", json={**new, "diet": "x"}, headers=head).status_code == 400
     assert c.put("/api/profile", json=new).status_code == 401
+
+def test_typed_allergies_are_understood_or_refused():
+    assert auth.parse_allergies("Peanuts, milk and prawn") == ["dairy", "peanut", "shellfish"]
+    assert auth.parse_allergies("nuts") == ["peanut", "tree_nut"]
+    assert auth.parse_allergies("none") == []
+    with pytest.raises(ValueError):
+        auth.parse_allergies("mushroom")
+
+def test_city_outside_the_data_saves_but_has_no_restaurants():
+    uid = auth.create_user("veg", [], "vijayawada", any_city=True)
+    home = s.for_you(uid)
+    assert home["city"] == "Vijayawada" and not home["served"] and not home["dishes"]
+    with pytest.raises(ValueError):
+        auth.create_user("veg", [], "Vijayawada")       # the eval token API stays strict

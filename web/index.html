@@ -6,7 +6,7 @@
 header{background:#e63946;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
 button{background:#e63946;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
 button:disabled{opacity:.5}header button{background:#fff;color:#e63946}
-input,select{font:inherit;padding:9px;border:1px solid #ccc;border-radius:8px;width:100%}
+input,select,textarea{font:inherit;padding:9px;border:1px solid #ccc;border-radius:8px;width:100%}
 .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0002}
 #app{display:grid;grid-template-columns:1fr 300px;gap:12px;max-width:960px;margin:12px auto;padding:0 12px}
 #log{height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
@@ -64,7 +64,7 @@ aside{background:#fff;border-radius:22px;padding:18px;align-self:start;min-heigh
 .choices{display:flex;flex-wrap:wrap;gap:10px 24px}
 #login.page2 #go{background:#e0103a}#login.page2 #back{background:#ffd5dc;color:#1f1433;border-radius:30px;padding:15px}
 @media(max-width:900px){#app{grid-template-columns:1fr}.genie{display:none}.cards{grid-template-columns:repeat(2,1fr)}aside{min-height:0}#login.page2 .deco{display:none}}
-#login.page2 select,#login.page2 input[name=address],#login.page2 input[name=budget]{background:#fff;color:#1f1433}
+#login.page2 select,#login.page2 input[name=address],#login.page2 input[name=budget],#login.page2 input[name=city],#login.page2 textarea{background:#fff;color:#1f1433}
 .cards .icon{font-size:48px;align-self:center}
 #picks .cards{grid-template-columns:repeat(3,1fr)}#picks .pick{text-align:left;padding:14px;gap:4px}#picks .pick span{color:#776d85;font-size:14px}
 @media(max-width:900px){#picks .cards{grid-template-columns:1fr}}
@@ -111,11 +111,11 @@ header #me{background:none;color:#fff;padding:4px 8px;cursor:pointer}
       <label><input type="radio" name="gender" value="female" required> Female</label><label><input type="radio" name="gender" value="male"> Male</label>
       <label><input type="radio" name="gender" value="other"> Other</label></div></div></div>
     <div class="box"><i>📍</i><div><b>Delivery Address</b><input name="address" placeholder="House, street, area" required>
-      <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></div></div>
+      <input name="city" list="cities" placeholder="Type your city" maxlength="40" autocomplete="off" required><datalist id="cities"><option value="Agartala"><option value="Agra"><option value="Ahmedabad"><option value="Aizawl"><option value="Ajmer"><option value="Aligarh"><option value="Amaravati"><option value="Amritsar"><option value="Anantapur"><option value="Asansol"><option value="Aurangabad"><option value="Bareilly"><option value="Belagavi"><option value="Bengaluru"><option value="Bhavnagar"><option value="Bhilai"><option value="Bhopal"><option value="Bhubaneswar"><option value="Bikaner"><option value="Bilaspur"><option value="Chandigarh"><option value="Chennai"><option value="Coimbatore"><option value="Cuttack"><option value="Dehradun"><option value="Delhi"><option value="Dhanbad"><option value="Durgapur"><option value="Eluru"><option value="Erode"><option value="Faridabad"><option value="Gangtok"><option value="Gaya"><option value="Ghaziabad"><option value="Gorakhpur"><option value="Guntur"><option value="Gurugram"><option value="Guwahati"><option value="Gwalior"><option value="Hubballi"><option value="Hyderabad"><option value="Imphal"><option value="Indore"><option value="Itanagar"><option value="Jabalpur"><option value="Jaipur"><option value="Jalandhar"><option value="Jammu"><option value="Jamnagar"><option value="Jamshedpur"><option value="Jhansi"><option value="Jodhpur"><option value="Kadapa"><option value="Kakinada"><option value="Kalaburagi"><option value="Kanpur"><option value="Karimnagar"><option value="Khammam"><option value="Kochi"><option value="Kohima"><option value="Kolhapur"><option value="Kolkata"><option value="Kollam"><option value="Kota"><option value="Kozhikode"><option value="Kurnool"><option value="Lucknow"><option value="Ludhiana"><option value="Madurai"><option value="Mangaluru"><option value="Meerut"><option value="Moradabad"><option value="Mumbai"><option value="Mysuru"><option value="Nagpur"><option value="Nanded"><option value="Nashik"><option value="Nellore"><option value="Nizamabad"><option value="Noida"><option value="Nuzvid"><option value="Ongole"><option value="Panaji"><option value="Patiala"><option value="Patna"><option value="Prayagraj"><option value="Puducherry"><option value="Pune"><option value="Raipur"><option value="Rajahmundry"><option value="Rajkot"><option value="Ranchi"><option value="Rourkela"><option value="Salem"><option value="Sangli"><option value="Shillong"><option value="Shimla"><option value="Siliguri"><option value="Solapur"><option value="Srikakulam"><option value="Srinagar"><option value="Surat"><option value="Thane"><option value="Thiruvananthapuram"><option value="Thrissur"><option value="Tiruchirappalli"><option value="Tirunelveli"><option value="Tirupati"><option value="Udaipur"><option value="Ujjain"><option value="Vadodara"><option value="Varanasi"><option value="Vellore"><option value="Vijayawada"><option value="Visakhapatnam"><option value="Vizianagaram"><option value="Warangal"></datalist><small>We deliver now in Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. More cities soon.</small></div></div>
     <div class="box"><i>🌿</i><div><b>Food Preference</b><div class="choices">
       <label><input type="radio" name="diet" value="veg" checked> Vegetarian</label><label><input type="radio" name="diet" value="nonveg"> Non-Vegetarian</label>
       <label><input type="radio" name="diet" value="jain"> Jain</label><label><input type="radio" name="diet" value="eggetarian"> Eggetarian</label></div></div></div>
-    <div class="box"><i>⚠️</i><div><b>Allergens</b><div class="choices" id="allergens"></div></div></div>
+    <div class="box"><i>⚠️</i><div><b>Allergies</b><textarea name="allergens" rows="2" maxlength="200" placeholder="Example: peanut, milk, prawn (leave empty if none)"></textarea></div></div>
     <div class="box"><i>₹</i><div><b>Budget per Order</b><input name="budget" type="number" min="1" value="500"></div></div>
   </fieldset>
   <label class="remember"><input type="checkbox" id="remember" checked> Remember me</label>
@@ -168,10 +168,6 @@ $("#face").src = myAvatar;
 document.querySelectorAll("[name=gender]").forEach(r => r.onchange = () => $("#face").src = avatarFor(r.value));
 let editing = false, signup = false, busy = false, token = sessionStorage.getItem("token") || localStorage.getItem("token");
 
-for (const a of ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"]) {
-  const l = el("label"), c = document.createElement("input");
-  c.type = "checkbox"; c.value = a; l.append(c, " " + a.replace("_", " ").replace(/\b\w/g, m => m.toUpperCase())); $("#allergens").append(l);
-}
 function show() {
   $("#login").hidden = !!token; $("header").hidden = !token; $("#app").hidden = !token; $("#logout").hidden = !token;
   if (token) { loadCart(); loadForYou(); }
@@ -198,7 +194,7 @@ async function openProfile() {
   editView(true);
   for (const k of ["name", "address", "city", "budget"]) f.elements[k].value = p[k] ?? "";
   for (const k of ["diet", "gender"]) f.querySelectorAll(`[name=${k}]`).forEach(x => x.checked = x.value === p[k]);
-  document.querySelectorAll("#allergens input").forEach(c => c.checked = p.allergens.includes(c.value));
+  f.elements.allergens.value = p.allergens.join(", ").replaceAll("_", " ");
   $("#face").src = avatarFor(p.gender || "other");
   $("#title").textContent = "Edit Your Profile";
   $("#subtitle").textContent = "Saving empties the cart and starts a new chat";
@@ -227,7 +223,6 @@ $("#auth").onsubmit = async e => {
   if (editing) {
     const p = Object.fromEntries(new FormData(e.target));
     p.budget = Number(p.budget) || 500;
-    p.allergens = [...document.querySelectorAll("#allergens input:checked")].map(c => c.value);
     const r = await fetch("/api/profile", {method: "PUT", headers: {Authorization: "Bearer " + token}, body: JSON.stringify(p)});
     if (r.status === 401) { closeProfile(); return logout(); }
     if (!r.ok) return $("#authError").textContent = (await r.json()).error;
@@ -242,7 +237,6 @@ $("#auth").onsubmit = async e => {
   const body = Object.fromEntries(new FormData(e.target));
   if (signup) {
     body.budget = Number(body.budget) || 500;
-    body.allergens = [...document.querySelectorAll("#allergens input:checked")].map(c => c.value);
   }
   const r = await fetch(signup ? "/api/signup" : "/api/login", {method: "POST", body: JSON.stringify(body)});
   const data = await r.json();
@@ -281,7 +275,8 @@ async function loadForYou() {   // show only what this profile can order
   $("#hello").textContent = p.name ? `Hi ${p.name.split(" ")[0]}!` : "Hi there!";
   const diet = {veg: "Vegetarian", nonveg: "Non-Vegetarian", jain: "Jain", eggetarian: "Eggetarian"}[p.diet];
   $("#foryou").textContent = `For you: ${diet} · ${p.city}` + (p.budget ? ` · dishes up to ₹${p.budget}` : "") +
-    (p.allergens.length ? ` · no ${p.allergens.join(", ").replaceAll("_", " ")}` : "");
+    (p.allergens.length ? ` · no ${p.allergens.join(", ").replaceAll("_", " ")}` : "") +
+    (p.served ? "" : ` · We don't deliver in ${p.city} yet`);
   const box = $("#cuisines .cards"), known = [...box.querySelectorAll(".cuisine")];
   box.querySelectorAll(".extra").forEach(b => b.remove());
   const picks = $("#picks .cards"); picks.replaceChildren();
